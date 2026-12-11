@@ -1,29 +1,41 @@
-
 :root {
   color-scheme: light;
 
+  /* FITVITA brand foundation */
   --forest-green: #0B1F0F;
   --leaf-green: #2E4A2E;
   --metallic-gold: #D4AF37;
   --warm-cream: #F8F7F1;
 
-  --page-bg: #E9E8DF;
+  /* Paper / menu tones */
+  --espresso: #3A2A22;
+  --espresso-deep: #2C1E18;
+  --page-bg: #E7E2D8;
   --paper-bg: var(--warm-cream);
-  --text-primary: #18251A;
-  --text-secondary: #73786D;
+  --paper-surface: #FBFAF5;
+  --text-primary: #1A241B;
+  --text-secondary: #666B61;
+  --text-muted: #7A7E76;
   --border-color: rgba(11, 31, 15, 0.16);
-  --surface-muted: #EFEEE6;
+  --border-strong: rgba(11, 31, 15, 0.28);
+  --rule-color: rgba(11, 31, 15, 0.14);
+  --surface-muted: #EFEEE7;
 
-  --font-persian: "IBM Plex Sans Arabic", Tahoma, sans-serif;
+  /* Typography */
+  --font-display: "Cormorant Garamond", "Times New Roman", Georgia, serif;
+  --font-persian: "IBM Plex Sans Arabic", Tahoma, "Segoe UI", sans-serif;
   --font-latin: "IBM Plex Sans", Arial, sans-serif;
 
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 22px;
-
+  /* Radii / shadow */
+  --radius-paper: 4px;
+  --radius-sm: 3px;
   --shadow-paper:
-    0 28px 70px rgba(20, 30, 18, 0.13),
-    0 3px 10px rgba(20, 30, 18, 0.06);
+    0 22px 50px rgba(28, 20, 14, 0.18),
+    0 6px 16px rgba(28, 20, 14, 0.1),
+    0 1px 3px rgba(28, 20, 14, 0.08);
+  --shadow-layer:
+    0 14px 30px rgba(20, 14, 10, 0.16),
+    0 3px 8px rgba(20, 14, 10, 0.1);
 
   --transition: 220ms ease;
 }
@@ -31,14 +43,24 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --page-bg: #101810;
-  --paper-bg: #18231A;
-  --text-primary: #F0F0E7;
-  --text-secondary: #A6B09F;
+  --page-bg: #141914;
+  --paper-bg: #1A231B;
+  --paper-surface: #1E2920;
+  --espresso: #2A1F19;
+  --espresso-deep: #211714;
+  --text-primary: #F0EEE6;
+  --text-secondary: #B2BAAA;
+  --text-muted: #96A08F;
   --border-color: rgba(248, 247, 241, 0.14);
-  --surface-muted: #202D22;
+  --border-strong: rgba(248, 247, 241, 0.28);
+  --rule-color: rgba(248, 247, 241, 0.12);
+  --surface-muted: #232D24;
 
   --shadow-paper:
-    0 28px 70px rgba(0, 0, 0, 0.3),
-    0 3px 10px rgba(0, 0, 0, 0.2);
+    0 24px 55px rgba(0, 0, 0, 0.38),
+    0 6px 16px rgba(0, 0, 0, 0.22),
+    0 1px 3px rgba(0, 0, 0, 0.2);
+  --shadow-layer:
+    0 14px 30px rgba(0, 0, 0, 0.28),
+    0 3px 8px rgba(0, 0, 0, 0.18);
 }

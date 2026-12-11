@@ -1,4 +1,3 @@
-
 const menuData = {
   categories: [
     {
@@ -78,49 +77,46 @@ const menuContent = document.querySelector("#menuContent");
 const themeToggle = document.querySelector("#themeToggle");
 const themeIcon = document.querySelector("#themeIcon");
 
-const formatPrice = (price) =>
-  new Intl.NumberFormat("fa-IR").format(price);
+const formatPrice = (price) => new Intl.NumberFormat("fa-IR").format(price);
 
 function renderCategories() {
   categoryNav.innerHTML = menuData.categories
-    .map((category, index) => `
-      <button
-        class="category-tab ${index === 0 ? "active" : ""}"
-        data-target="${category.id}"
-        type="button"
-      >
-        ${category.name}
-      </button>
-    `)
+    .map(
+      (category, index) => `
+        <button
+          class="category-tab ${index === 0 ? "active" : ""}"
+          data-target="${category.id}"
+          type="button"
+          aria-label="${category.name}"
+          aria-controls="${category.id}"
+          aria-current="${index === 0 ? "true" : "false"}"
+        >
+          <span class="category-tab-label">${category.name}</span>
+        </button>
+      `
+    )
     .join("");
 }
 
 function renderProduct(product) {
   const unavailableClass = product.available ? "" : "product-unavailable";
-
   const imageMarkup = product.image
-    ? `<img class="product-image" src="${product.image}" alt="${product.name}" loading="lazy">`
+    ? `<img class="product-thumb" src="${product.image}" alt="${product.name}" loading="lazy">`
     : "";
 
   return `
     <article class="product-item ${unavailableClass}">
-      ${imageMarkup}
-
-      <div class="product-info">
+      <div class="product-row">
         <h3 class="product-name">${product.name}</h3>
-        <p class="product-description">${product.description}</p>
-
-        ${
-          product.available
-            ? ""
-            : '<span class="unavailable-label">ناموجود</span>'
-        }
+        <span class="product-leader" aria-hidden="true"></span>
+        <div class="product-price">
+          <span class="price-amount">${formatPrice(product.price)}</span>
+          <span class="price-unit">ریال</span>
+        </div>
       </div>
-
-      <div class="product-price">
-        ${formatPrice(product.price)}
-        <small>ریال</small>
-      </div>
+      <p class="product-description">${product.description}</p>
+      ${!product.available ? '<span class="unavailable-badge">ناموجود</span>' : ""}
+      ${imageMarkup}
     </article>
   `;
 }
@@ -133,10 +129,13 @@ function renderMenu() {
       );
 
       return `
-        <section class="menu-section" id="${category.id}">
+        <section class="menu-section" id="${category.id}" data-category="${category.id}">
           <div class="menu-section-header">
-            <h2>${category.name}</h2>
-            <span>SECTION ${category.code}</span>
+            <div class="menu-section-title">
+              <span class="menu-section-index">${category.code}</span>
+              <h2>${category.name}</h2>
+            </div>
+            <span class="section-label">Section ${category.code}</span>
           </div>
 
           <div class="product-list">
@@ -154,6 +153,8 @@ function observeSections() {
   const sections = document.querySelectorAll(".menu-section");
   const tabs = document.querySelectorAll(".category-tab");
 
+  if (!sections.length || !tabs.length) return;
+
   const observer = new IntersectionObserver(
     (entries) => {
       const visibleEntries = entries
@@ -166,20 +167,12 @@ function observeSections() {
 
       tabs.forEach((tab) => {
         const isActive = tab.dataset.target === activeId;
-
         tab.classList.toggle("active", isActive);
-
-        if (isActive) {
-          tab.scrollIntoView({
-            behavior: "smooth",
-            block: "nearest",
-            inline: "center"
-          });
-        }
+        tab.setAttribute("aria-current", isActive ? "true" : "false");
       });
     },
     {
-      rootMargin: "-15% 0px -65% 0px",
+      rootMargin: "-15% 0px -60% 0px",
       threshold: [0, 0.1, 0.3]
     }
   );
@@ -190,12 +183,12 @@ function observeSections() {
 function setupCategoryNavigation() {
   categoryNav.addEventListener("click", (event) => {
     const button = event.target.closest(".category-tab");
-
     if (!button) return;
 
     const target = document.getElementById(button.dataset.target);
+    if (!target) return;
 
-    target?.scrollIntoView({
+    target.scrollIntoView({
       behavior: "smooth",
       block: "start"
     });
@@ -217,6 +210,10 @@ function getPreferredTheme() {
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   themeIcon.textContent = theme === "dark" ? "☾" : "☼";
+  themeToggle.setAttribute(
+    "aria-label",
+    theme === "dark" ? "تغییر به پوسته روشن" : "تغییر به پوسته تیره"
+  );
 }
 
 function setupTheme() {
@@ -226,15 +223,33 @@ function setupTheme() {
 
   themeToggle.addEventListener("click", () => {
     currentTheme = currentTheme === "dark" ? "light" : "dark";
-
     localStorage.setItem("fitvita-theme", currentTheme);
     applyTheme(currentTheme);
   });
+
+  // Keep in sync with system preference when no explicit choice is stored.
+  const media = window.matchMedia("(prefers-color-scheme: dark)");
+  const handleChange = (event) => {
+    const savedTheme = localStorage.getItem("fitvita-theme");
+    if (savedTheme === "light" || savedTheme === "dark") return;
+    currentTheme = event.matches ? "dark" : "light";
+    applyTheme(currentTheme);
+  };
+
+  if (typeof media.addEventListener === "function") {
+    media.addEventListener("change", handleChange);
+  } else if (typeof media.addListener === "function") {
+    media.addListener(handleChange);
+  }
 }
 
 function initializeMenu() {
-  document.querySelector("#currentYear").textContent =
-    new Date().getFullYear();
+  const yearEl = document.querySelector("#currentYear");
+  if (yearEl) {
+    yearEl.textContent = new Intl.DateTimeFormat("en-US", {
+      year: "numeric"
+    }).format(new Date());
+  }
 
   renderCategories();
   renderMenu();
