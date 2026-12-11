@@ -1,0 +1,290 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0B1F0F">
+  <meta name="robots" content="noindex, nofollow">
+  <title>مدیریت FITVITA</title>
+
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/global.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <script src="../assets/js/admin.js" defer></script>
+</head>
+<body class="admin-body">
+
+  <!-- Login -->
+  <main class="login-screen" id="loginScreen">
+    <div class="login-decoration login-decoration-one"></div>
+    <div class="login-decoration login-decoration-two"></div>
+
+    <section class="login-card">
+      <a class="admin-brand" href="../" aria-label="FITVITA home">
+        <span class="admin-brand-mark">F</span>
+        <span>FITVITA</span>
+      </a>
+
+      <div class="login-heading">
+        <span class="admin-eyebrow">MANAGEMENT PORTAL</span>
+        <h1>خوش آمدید</h1>
+        <p>برای مدیریت منوی کافه وارد حساب خود شوید.</p>
+      </div>
+
+      <form id="loginForm" class="login-form">
+        <label for="username">نام کاربری</label>
+        <input
+          id="username"
+          name="username"
+          type="text"
+          placeholder="نام کاربری را وارد کنید"
+          autocomplete="username"
+          required
+        >
+
+        <label for="password">رمز عبور</label>
+        <div class="password-field">
+          <input
+            id="password"
+            name="password"
+            type="password"
+            placeholder="رمز عبور را وارد کنید"
+            autocomplete="current-password"
+            required
+          >
+          <button type="button" id="togglePassword" aria-label="نمایش رمز عبور">
+            نمایش
+          </button>
+        </div>
+
+        <p class="login-error" id="loginError" role="alert"></p>
+
+        <button class="primary-button login-submit" type="submit">
+          ورود به پنل
+          <span aria-hidden="true">←</span>
+        </button>
+      </form>
+
+      <div class="login-footer">
+        <span>FITVITA · HEALTHY CAFE</span>
+        <span>01 / ADMIN</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- Admin Dashboard -->
+  <div class="admin-layout" id="adminLayout" hidden>
+    <aside class="admin-sidebar" id="adminSidebar">
+      <a class="admin-brand sidebar-brand" href="../">
+        <span class="admin-brand-mark">F</span>
+        <span>FITVITA</span>
+      </a>
+
+      <div class="sidebar-caption">WORKSPACE</div>
+
+      <nav class="sidebar-nav">
+        <button class="sidebar-link active" data-page="dashboard">
+          <span class="nav-icon">▦</span>
+          داشبورد
+        </button>
+        <button class="sidebar-link" data-page="products">
+          <span class="nav-icon">◇</span>
+          محصولات
+        </button>
+        <button class="sidebar-link" data-page="categories">
+          <span class="nav-icon">▤</span>
+          دسته‌بندی‌ها
+        </button>
+        <button class="sidebar-link" data-page="settings">
+          <span class="nav-icon">⚙</span>
+          تنظیمات کافه
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <a class="sidebar-public-link" href="../" target="_blank" rel="noopener">
+          <span>↗</span>
+          مشاهده منوی عمومی
+        </a>
+
+        <button class="sidebar-link logout-button" id="logoutButton">
+          <span class="nav-icon">↪</span>
+          خروج از حساب
+        </button>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div class="topbar-start">
+          <button class="mobile-menu-button" id="mobileMenuButton" aria-label="باز کردن منو">
+            ☰
+          </button>
+          <div>
+            <span class="admin-eyebrow">FITVITA WORKSPACE</span>
+            <h2 id="pageTitle">داشبورد</h2>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="admin-theme-button" id="adminThemeToggle" aria-label="تغییر پوسته">
+            ☼
+          </button>
+          <div class="admin-avatar">F</div>
+          <div class="admin-user">
+            <strong>مدیر کافه</strong>
+            <span>Administrator</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="admin-content">
+
+        <section class="admin-page active" id="dashboardPage">
+          <div class="welcome-banner">
+            <div>
+              <span>YOUR HEALTHY BUSINESS</span>
+              <h1>روز بخیر!</h1>
+              <p>به فضای مدیریت FITVITA خوش آمدید.</p>
+            </div>
+            <div class="welcome-mark">F</div>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card">
+              <span class="stat-label">تعداد محصولات</span>
+              <strong id="totalProducts">۶</strong>
+              <span class="stat-caption">در تمام دسته‌بندی‌ها</span>
+            </article>
+
+            <article class="stat-card">
+              <span class="stat-label">محصولات موجود</span>
+              <strong id="availableProducts">۵</strong>
+              <span class="stat-caption">آماده ارائه به مشتری</span>
+            </article>
+
+            <article class="stat-card">
+              <span class="stat-label">محصولات ناموجود</span>
+              <strong id="unavailableProducts">۱</strong>
+              <span class="stat-caption">نیازمند بررسی</span>
+            </article>
+
+            <article class="stat-card">
+              <span class="stat-label">دسته‌بندی‌ها</span>
+              <strong id="totalCategories">۳</strong>
+              <span class="stat-caption">دسته فعال منو</span>
+            </article>
+          </div>
+
+          <section class="admin-panel">
+            <div class="panel-heading">
+              <div>
+                <span class="admin-eyebrow">MENU OVERVIEW</span>
+                <h3>آخرین محصولات</h3>
+              </div>
+              <button class="text-button" data-go-page="products">مشاهده همه ←</button>
+            </div>
+
+            <div class="table-wrapper">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>نام محصول</th>
+                    <th>دسته‌بندی</th>
+                    <th>قیمت</th>
+                    <th>وضعیت</th>
+                  </tr>
+                </thead>
+                <tbody id="recentProductsBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section class="admin-page" id="productsPage">
+          <div class="page-intro">
+            <div>
+              <span class="admin-eyebrow">MENU MANAGEMENT</span>
+              <h1>مدیریت محصولات</h1>
+              <p>محصولات و قیمت‌های منوی FITVITA را مدیریت کنید.</p>
+            </div>
+            <button class="primary-button" id="addProductButton">+ محصول جدید</button>
+          </div>
+
+          <section class="admin-panel">
+            <div class="panel-heading">
+              <h3>فهرست محصولات</h3>
+              <input
+                class="table-search"
+                id="productSearch"
+                type="search"
+                placeholder="جست‌وجوی محصول..."
+              >
+            </div>
+
+            <div class="table-wrapper">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>نام محصول</th>
+                    <th>دسته‌بندی</th>
+                    <th>قیمت</th>
+                    <th>وضعیت</th>
+                  </tr>
+                </thead>
+                <tbody id="productsTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section class="admin-page" id="categoriesPage">
+          <div class="page-intro">
+            <div>
+              <span class="admin-eyebrow">MENU STRUCTURE</span>
+              <h1>دسته‌بندی‌ها</h1>
+              <p>دسته‌بندی‌های منوی کافه را مشاهده کنید.</p>
+            </div>
+          </div>
+          <div class="category-admin-grid" id="adminCategories"></div>
+        </section>
+
+        <section class="admin-page" id="settingsPage">
+          <div class="page-intro">
+            <div>
+              <span class="admin-eyebrow">CAFE CONFIGURATION</span>
+              <h1>تنظیمات کافه</h1>
+              <p>اطلاعات عمومی کافه را مدیریت کنید.</p>
+            </div>
+          </div>
+
+          <section class="admin-panel settings-panel">
+            <label for="cafeName">نام کافه</label>
+            <input id="cafeName" type="text" value="FITVITA">
+
+            <label for="cafeTagline">شعار کافه</label>
+            <input id="cafeTagline" type="text" value="Healthy Food · Better You">
+
+            <label for="cafePhone">شماره تماس</label>
+            <input id="cafePhone" type="tel" placeholder="شماره تماس کافه">
+
+            <label for="cafeInstagram">آدرس اینستاگرام</label>
+            <input id="cafeInstagram" type="url" placeholder="https://instagram.com/...">
+
+            <button class="primary-button" id="saveSettingsButton">ذخیره تنظیمات</button>
+            <p class="settings-feedback" id="settingsFeedback" role="status"></p>
+          </section>
+        </section>
+
+      </main>
+
+      <footer class="admin-footer">
+        <span>FITVITA MANAGEMENT</span>
+        <span>HEALTHY CAFE · <span id="adminYear"></span></span>
+      </footer>
+    </div>
+  </div>
+
+</body>
+</html>
