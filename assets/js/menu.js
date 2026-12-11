@@ -78,6 +78,8 @@ const menuData = {
 const categoryNav = document.querySelector("#categoryNav");
 const menuContent = document.querySelector("#menuContent");
 const menuPaper = document.querySelector("#menuPaper");
+const paperMid = document.querySelector(".paper-mid");
+const paperBack = document.querySelector(".paper-back");
 const themeToggle = document.querySelector("#themeToggle");
 const themeIcon = document.querySelector("#themeIcon");
 const yearEl = document.querySelector("#currentYear");
@@ -127,6 +129,29 @@ function applyPaperTone(tone) {
   if (!menuPaper) return;
   menuPaper.classList.remove("tone-cream", "tone-green", "tone-espresso");
   menuPaper.classList.add("tone-" + tone);
+}
+
+function applyLayerTone(layer, tone) {
+  if (!layer) return;
+  layer.classList.remove("tone-cream", "tone-green", "tone-espresso");
+  layer.classList.add("tone-" + tone);
+}
+
+function syncPaperStack(activeCategory) {
+  const active = activeCategory || getActiveCategory();
+  if (!active) return;
+
+  const activeTone = getCategoryTone(active);
+  applyPaperTone(activeTone);
+
+  // Keep the two underlying sheets mapped to the inactive categories.
+  // Order is stable (menu data order) so each category always owns its color.
+  const inactive = menuData.categories.filter((category) => category.id !== active.id);
+  const midCategory = inactive[0] || active;
+  const backCategory = inactive[1] || midCategory;
+
+  applyLayerTone(paperMid, getCategoryTone(midCategory));
+  applyLayerTone(paperBack, getCategoryTone(backCategory));
 }
 
 function renderCategories() {
@@ -189,7 +214,7 @@ function renderActiveCategory() {
   }
 
   activeCategoryId = category.id;
-  applyPaperTone(getCategoryTone(category));
+  syncPaperStack(category);
 
   const products = [...category.products].sort((a, b) =>
     a.name.localeCompare(b.name, "fa")

@@ -36,24 +36,26 @@
   bottom: var(--paper-bottom);
   left: var(--paper-left);
   border-radius: 4px;
+  border: 1px solid rgba(11, 31, 15, 0.09);
   box-shadow: var(--shadow-layer);
   pointer-events: none;
+  background-color: var(--sheet-bg, var(--paper-bg));
+  background-image: none;
+  transition:
+    background-color 260ms ease,
+    border-color 260ms ease;
 }
 
-/* Back layer: dark espresso brown (consistent offset) */
+/* Back layer (consistent offset) */
 .paper-back {
   transform: translate(calc(var(--paper-offset) * -2), calc(var(--paper-offset) * 2));
-  background:
-    linear-gradient(165deg, rgba(255, 255, 255, 0.04), transparent 40%),
-    linear-gradient(180deg, #4A372D 0%, var(--espresso) 100%);
+  z-index: 0;
 }
 
-/* Middle layer: rich forest green (consistent offset) */
+/* Middle layer (consistent offset) */
 .paper-mid {
   transform: translate(calc(var(--paper-offset) * -1), calc(var(--paper-offset) * 1));
-  background:
-    linear-gradient(160deg, rgba(212, 175, 55, 0.08), transparent 35%),
-    linear-gradient(180deg, #16331A 0%, var(--forest-green) 100%);
+  z-index: 1;
 }
 
 /* Front wrapper: shared positioning context for paper + tabs */
@@ -76,9 +78,7 @@
   min-height: clamp(560px, calc(100vh - 170px), 1040px);
   min-height: clamp(560px, calc(100svh - 170px), 1040px);
   background-color: var(--paper-bg);
-  background-image:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 16%),
-    linear-gradient(180deg, transparent, rgba(11, 31, 15, 0.012));
+  background-image: none;
   border: 1px solid rgba(11, 31, 15, 0.09);
   border-radius: 4px;
   box-shadow: var(--shadow-paper);
@@ -93,9 +93,10 @@
 
 /* ==========================================
    PAPER TONES (CATEGORY-DRIVEN SHEET COLORS)
+   Single source of truth for category colors.
    ========================================== */
 
-.menu-paper.tone-cream {
+.tone-cream {
   --sheet-bg: #F8F7F1;
   --sheet-text: #1A241B;
   --sheet-muted: #666B61;
@@ -104,11 +105,11 @@
   --sheet-accent: #2E4A2E;
   --sheet-accent-soft: #2E4A2E;
   --sheet-gold: #B8941F;
-  background-color: var(--sheet-bg);
-  color: var(--sheet-text);
+  --sheet-border: rgba(11, 31, 15, 0.12);
+  --sheet-tab-border: rgba(11, 31, 15, 0.16);
 }
 
-.menu-paper.tone-green {
+.tone-green {
   --sheet-bg: #2E4A2E;
   --sheet-text: #F6F5EE;
   --sheet-muted: #D4DDD0;
@@ -117,11 +118,11 @@
   --sheet-accent: #F3EEDC;
   --sheet-accent-soft: #E7EBDD;
   --sheet-gold: #E2C66A;
-  background-color: var(--sheet-bg);
-  color: var(--sheet-text);
+  --sheet-border: rgba(248, 247, 241, 0.16);
+  --sheet-tab-border: rgba(248, 247, 241, 0.16);
 }
 
-.menu-paper.tone-espresso {
+.tone-espresso {
   --sheet-bg: #4A342A;
   --sheet-text: #F8F5EF;
   --sheet-muted: #E0D6CB;
@@ -130,12 +131,12 @@
   --sheet-accent: #F3EBDD;
   --sheet-accent-soft: #EFE6D5;
   --sheet-gold: #E3C86D;
-  background-color: var(--sheet-bg);
-  color: var(--sheet-text);
+  --sheet-border: rgba(248, 245, 239, 0.16);
+  --sheet-tab-border: rgba(248, 245, 239, 0.16);
 }
 
 /* Dark theme: keep category identity, slightly tune cream for comfort */
-[data-theme="dark"] .menu-paper.tone-cream {
+[data-theme="dark"] .tone-cream {
   --sheet-bg: #F2EFE6;
   --sheet-text: #182219;
   --sheet-muted: #5E665B;
@@ -144,13 +145,23 @@
   --sheet-accent: #2E4A2E;
   --sheet-accent-soft: #2E4A2E;
   --sheet-gold: #A8871C;
-  background-color: var(--sheet-bg);
-  color: var(--sheet-text);
+  --sheet-border: rgba(11, 31, 15, 0.14);
+  --sheet-tab-border: rgba(11, 31, 15, 0.16);
 }
 
-[data-theme="dark"] .menu-paper.tone-green,
-[data-theme="dark"] .menu-paper.tone-espresso {
-  border-color: rgba(248, 247, 241, 0.1);
+.menu-paper.tone-cream,
+.menu-paper.tone-green,
+.menu-paper.tone-espresso {
+  background-color: var(--sheet-bg);
+  color: var(--sheet-text);
+  border-color: var(--sheet-border);
+}
+
+.paper-layer.tone-cream,
+.paper-layer.tone-green,
+.paper-layer.tone-espresso {
+  background-color: var(--sheet-bg);
+  border-color: var(--sheet-border);
 }
 
 /* Subtle paper texture */
@@ -228,22 +239,12 @@
 }
 
 /* Tab tone colors (match category paper colors) */
-.category-tab.tone-cream {
-  background: #F8F7F1;
-  color: #1A241B;
-  border-color: rgba(11, 31, 15, 0.16);
-}
-
-.category-tab.tone-green {
-  background: #2E4A2E;
-  color: #F6F5EE;
-  border-color: rgba(248, 247, 241, 0.16);
-}
-
+.category-tab.tone-cream,
+.category-tab.tone-green,
 .category-tab.tone-espresso {
-  background: #4A342A;
-  color: #F8F5EF;
-  border-color: rgba(248, 245, 239, 0.16);
+  background: var(--sheet-bg);
+  color: var(--sheet-text);
+  border-color: var(--sheet-tab-border);
 }
 
 /* Active tab: visually connected to the front sheet */
@@ -268,20 +269,7 @@
   position: relative;
 }
 
-[data-theme="dark"] .category-tab.tone-cream {
-  background: #F2EFE6;
-  color: #182219;
-}
-
-/* Tone-aware component colors */
-.menu-paper.tone-cream {
-  border-color: rgba(11, 31, 15, 0.09);
-}
-
-.menu-paper.tone-green,
-.menu-paper.tone-espresso {
-  border-color: rgba(248, 247, 241, 0.16);
-}
+/* Tone-aware component colors are driven by --sheet-* variables. */
 
 .menu-paper .paper-topline {
   border-bottom-color: var(--sheet-line);
@@ -581,10 +569,10 @@
 
 .category-panel-title {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 32px;
-  font-weight: 600;
-  line-height: 1.1;
+  font-family: var(--font-persian);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.25;
   color: var(--forest-green);
 }
 
