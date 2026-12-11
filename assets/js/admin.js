@@ -41,7 +41,7 @@ function showDashboard() {
   renderCategories();
 
   $("#adminYear").textContent = new Date().getFullYear();
-  setupAdminTheme();
+  applyAdminTheme(getAdminTheme());
 }
 
 function showLogin() {
@@ -293,6 +293,11 @@ function initializeAdmin() {
   $("#logoutButton").addEventListener("click", handleLogout);
 
   setupPasswordToggle();
+  setupNavigation();
+  setupMobileMenu();
+  setupProductSearch();
+  setupSettings();
+  setupAdminTheme();
 
   $("#adminYear").textContent = new Date().getFullYear();
 
@@ -301,23 +306,6 @@ function initializeAdmin() {
   } else {
     showLogin();
   }
-
-  if (!adminLayout.hidden) {
-    setupNavigation();
-    setupMobileMenu();
-    setupProductSearch();
-    setupSettings();
-  }
-
-  // These controls are also initialized after a successful login.
-  loginForm.addEventListener("submit", () => {
-    if (!adminLayout.hidden) {
-      setupNavigation();
-      setupMobileMenu();
-      setupProductSearch();
-      setupSettings();
-    }
-  });
 }
 
 initializeAdmin();
