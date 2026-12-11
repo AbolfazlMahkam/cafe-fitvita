@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0B1F0F">
+  <meta name="description" content="FITVITA؛ کافه سالم و رژیمی">
+  <title>FITVITA | Healthy Cafe</title>
+
+  <link rel="stylesheet" href="./assets/css/variables.css">
+  <link rel="stylesheet" href="./assets/css/global.css">
+  <link rel="stylesheet" href="./assets/css/menu.css">
+  <script src="./assets/js/menu.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="FITVITA Home">
+      <span class="brand-mark">F</span>
+      <span class="brand-name">FITVITA</span>
+    </a>
+
+    <span class="header-note">HEALTHY FOOD · BETTER YOU</span>
+
+    <button class="theme-toggle" id="themeToggle" aria-label="تغییر پوسته">
+      <span id="themeIcon">☼</span>
+    </button>
+  </header>
+
+  <main class="menu-shell">
+    <div class="paper-underlay paper-underlay-back"></div>
+    <div class="paper-underlay paper-underlay-front"></div>
+
+    <section class="menu-paper">
+      <div class="paper-topline">
+        <span>EST. FOR A HEALTHIER LIFE</span>
+        <span>№ 001 — FITVITA</span>
+      </div>
+
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">YOUR DAILY DOSE OF GOODNESS</span>
+          <h1>Eat well.<br><em>Feel better.</em></h1>
+          <p>
+            انتخاب‌های سالم، مواد اولیه باکیفیت و طعمی که
+            برای سبک زندگی فعال تو ساخته شده است.
+          </p>
+        </div>
+
+        <div class="hero-stamp" aria-hidden="true">
+          <span>GOOD</span>
+          <strong>FOOD</strong>
+          <span>GOOD MOOD</span>
+        </div>
+      </section>
+
+      <div class="section-heading">
+        <span class="section-index">01 / MENU</span>
+        <span class="section-caption">FRESHLY MADE FOR YOU</span>
+      </div>
+
+      <nav class="category-nav" id="categoryNav" aria-label="دسته‌بندی منو">
+        <!-- Categories are rendered by JavaScript -->
+      </nav>
+
+      <div class="menu-content" id="menuContent">
+        <div class="loading-state">در حال آماده‌سازی منو...</div>
+      </div>
+
+      <footer class="paper-footer">
+        <div>
+          <strong>FITVITA</strong>
+          <span>HEALTHY CAFE · ACTIVE LIFESTYLE</span>
+        </div>
+        <span class="footer-page">01</span>
+      </footer>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>MADE FOR A HEALTHIER YOU</span>
+    <span>FITVITA © <span id="currentYear"></span></span>
+  </footer>
+</body>
+</html>
