@@ -76,122 +76,142 @@ const categoryNav = document.querySelector("#categoryNav");
 const menuContent = document.querySelector("#menuContent");
 const themeToggle = document.querySelector("#themeToggle");
 const themeIcon = document.querySelector("#themeIcon");
+const yearEl = document.querySelector("#currentYear");
 
-const formatPrice = (price) => new Intl.NumberFormat("fa-IR").format(price);
+let activeCategoryId = menuData.categories[0] ? menuData.categories[0].id : null;
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/\"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function formatPrice(price) {
+  return new Intl.NumberFormat("fa-IR").format(price);
+}
+
+function formatCount(count) {
+  const number = new Intl.NumberFormat("fa-IR").format(count);
+  return number + " مورد";
+}
+
+function getActiveCategory() {
+  return (
+    menuData.categories.find((category) => category.id === activeCategoryId) ||
+    menuData.categories[0] ||
+    null
+  );
+}
 
 function renderCategories() {
+  if (!categoryNav) return;
+
   categoryNav.innerHTML = menuData.categories
-    .map(
-      (category, index) => `
+    .map((category) => {
+      const isActive = category.id === activeCategoryId;
+      return `
         <button
-          class="category-tab ${index === 0 ? "active" : ""}"
-          data-target="${category.id}"
+          class="category-tab${isActive ? " active" : ""}"
           type="button"
-          aria-label="${category.name}"
-          aria-controls="${category.id}"
-          aria-current="${index === 0 ? "true" : "false"}"
+          data-category-id="${escapeHtml(category.id)}"
+          aria-pressed="${isActive ? "true" : "false"}"
+          aria-label="${escapeHtml(category.name)}"
         >
-          <span class="category-tab-label">${category.name}</span>
+          <span class="category-tab-label">${escapeHtml(category.name)}</span>
         </button>
-      `
-    )
+      `;
+    })
     .join("");
 }
 
 function renderProduct(product) {
-  const unavailableClass = product.available ? "" : "product-unavailable";
-  const imageMarkup = product.image
-    ? `<img class="product-thumb" src="${product.image}" alt="${product.name}" loading="lazy">`
-    : "";
+  const unavailableClass = product.available ? "" : " product-unavailable";
+  const safeName = escapeHtml(product.name);
+  const safeDescription = escapeHtml(product.description);
+  const safeImage = escapeHtml(product.image || "");
+
+  const imageMarkup =
+    product.image && String(product.image).trim()
+      ? `<img class="product-thumb" src="${safeImage}" alt="${safeName}" loading="lazy">`
+      : "";
 
   return `
-    <article class="product-item ${unavailableClass}">
+    <article class="product-item${unavailableClass}">
       <div class="product-row">
-        <h3 class="product-name">${product.name}</h3>
+        <h3 class="product-name">${safeName}</h3>
         <span class="product-leader" aria-hidden="true"></span>
         <div class="product-price">
           <span class="price-amount">${formatPrice(product.price)}</span>
           <span class="price-unit">ریال</span>
         </div>
       </div>
-      <p class="product-description">${product.description}</p>
+      ${safeDescription ? `<p class="product-description">${safeDescription}</p>` : ""}
       ${!product.available ? '<span class="unavailable-badge">ناموجود</span>' : ""}
       ${imageMarkup}
     </article>
   `;
 }
 
-function renderMenu() {
-  menuContent.innerHTML = menuData.categories
-    .map((category) => {
-      const products = [...category.products].sort((a, b) =>
-        a.name.localeCompare(b.name, "fa")
-      );
+function renderActiveCategory() {
+  if (!menuContent) return;
 
-      return `
-        <section class="menu-section" id="${category.id}" data-category="${category.id}">
-          <div class="menu-section-header">
-            <div class="menu-section-title">
-              <span class="menu-section-index">${category.code}</span>
-              <h2>${category.name}</h2>
-            </div>
-            <span class="section-label">Section ${category.code}</span>
-          </div>
+  const category = getActiveCategory();
+  if (!category) {
+    menuContent.innerHTML = '<div class="empty-state">موردی برای نمایش وجود ندارد.</div>';
+    return;
+  }
 
-          <div class="product-list">
-            ${products.map(renderProduct).join("")}
-          </div>
-        </section>
-      `;
-    })
-    .join("");
+  // Keep state in sync if fallback was used.
+  activeCategoryId = category.id;
 
-  observeSections();
-}
-
-function observeSections() {
-  const sections = document.querySelectorAll(".menu-section");
-  const tabs = document.querySelectorAll(".category-tab");
-
-  if (!sections.length || !tabs.length) return;
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      const visibleEntries = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-
-      if (!visibleEntries.length) return;
-
-      const activeId = visibleEntries[0].target.id;
-
-      tabs.forEach((tab) => {
-        const isActive = tab.dataset.target === activeId;
-        tab.classList.toggle("active", isActive);
-        tab.setAttribute("aria-current", isActive ? "true" : "false");
-      });
-    },
-    {
-      rootMargin: "-15% 0px -60% 0px",
-      threshold: [0, 0.1, 0.3]
-    }
+  const products = [...category.products].sort((a, b) =>
+    a.name.localeCompare(b.name, "fa")
   );
 
-  sections.forEach((section) => observer.observe(section));
+  const productsMarkup = products.length
+    ? `<div class="product-list">${products.map(renderProduct).join("")}</div>`
+    : '<div class="empty-state">محصولی در این دسته موجود نیست.</div>';
+
+  menuContent.innerHTML = `
+    <section class="category-panel" aria-label="${escapeHtml(category.name)}">
+      <div class="category-panel-header">
+        <div class="category-panel-title-wrap">
+          <span class="category-panel-index">${escapeHtml(category.code || "")}</span>
+          <h2 class="category-panel-title">${escapeHtml(category.name)}</h2>
+        </div>
+        <span class="category-panel-count">${formatCount(products.length)}</span>
+      </div>
+      ${productsMarkup}
+    </section>
+  `;
+}
+
+function selectCategory(categoryId) {
+  if (!categoryId || categoryId === activeCategoryId) return;
+
+  const exists = menuData.categories.some((category) => category.id === categoryId);
+  if (!exists) return;
+
+  activeCategoryId = categoryId;
+  renderCategories();
+  renderActiveCategory();
 }
 
 function setupCategoryNavigation() {
+  if (!categoryNav) return;
+
   categoryNav.addEventListener("click", (event) => {
     const button = event.target.closest(".category-tab");
-    if (!button) return;
+    if (!button || !categoryNav.contains(button)) return;
 
-    const target = document.getElementById(button.dataset.target);
-    if (!target) return;
+    const { categoryId } = button.dataset;
+    if (!categoryId) return;
 
-    target.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
+    // State-driven switch only. No scrolling, no URL changes.
+    selectCategory(categoryId);
   });
 }
 
@@ -209,27 +229,34 @@ function getPreferredTheme() {
 
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
-  themeIcon.textContent = theme === "dark" ? "☾" : "☼";
-  themeToggle.setAttribute(
-    "aria-label",
-    theme === "dark" ? "تغییر به پوسته روشن" : "تغییر به پوسته تیره"
-  );
+
+  if (themeIcon) {
+    themeIcon.textContent = theme === "dark" ? "☾" : "☼";
+  }
+
+  if (themeToggle) {
+    themeToggle.setAttribute(
+      "aria-label",
+      theme === "dark" ? "تغییر به پوسته روشن" : "تغییر به پوسته تیره"
+    );
+  }
 }
 
 function setupTheme() {
   let currentTheme = getPreferredTheme();
-
   applyTheme(currentTheme);
 
-  themeToggle.addEventListener("click", () => {
-    currentTheme = currentTheme === "dark" ? "light" : "dark";
-    localStorage.setItem("fitvita-theme", currentTheme);
-    applyTheme(currentTheme);
-  });
+  if (themeToggle) {
+    themeToggle.addEventListener("click", () => {
+      currentTheme = currentTheme === "dark" ? "light" : "dark";
+      localStorage.setItem("fitvita-theme", currentTheme);
+      applyTheme(currentTheme);
+    });
+  }
 
-  // Keep in sync with system preference when no explicit choice is stored.
+  // Follow system preference only when there is no explicit manual selection.
   const media = window.matchMedia("(prefers-color-scheme: dark)");
-  const handleChange = (event) => {
+  const handleSystemChange = (event) => {
     const savedTheme = localStorage.getItem("fitvita-theme");
     if (savedTheme === "light" || savedTheme === "dark") return;
     currentTheme = event.matches ? "dark" : "light";
@@ -237,22 +264,23 @@ function setupTheme() {
   };
 
   if (typeof media.addEventListener === "function") {
-    media.addEventListener("change", handleChange);
+    media.addEventListener("change", handleSystemChange);
   } else if (typeof media.addListener === "function") {
-    media.addListener(handleChange);
+    media.addListener(handleSystemChange);
   }
 }
 
-function initializeMenu() {
-  const yearEl = document.querySelector("#currentYear");
-  if (yearEl) {
-    yearEl.textContent = new Intl.DateTimeFormat("en-US", {
-      year: "numeric"
-    }).format(new Date());
-  }
+function renderYear() {
+  if (!yearEl) return;
+  yearEl.textContent = new Intl.DateTimeFormat("en-US", {
+    year: "numeric"
+  }).format(new Date());
+}
 
+function initializeMenu() {
+  renderYear();
   renderCategories();
-  renderMenu();
+  renderActiveCategory();
   setupCategoryNavigation();
   setupTheme();
 }

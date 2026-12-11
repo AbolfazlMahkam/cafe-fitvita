@@ -9,7 +9,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="./assets/css/variables.css">
   <link rel="stylesheet" href="./assets/css/global.css">
@@ -31,83 +31,50 @@
   </header>
 
   <main class="menu-shell">
-    <div class="menu-stage">
+    <div class="menu-stage" aria-label="منوی FITVITA">
       <div class="paper-layer paper-back" aria-hidden="true"></div>
       <div class="paper-layer paper-mid" aria-hidden="true"></div>
 
       <div class="paper-front">
-        <div class="binder-clip" aria-hidden="true">
-          <svg class="binder-clip-svg" viewBox="0 0 64 92" width="64" height="92" xmlns="http://www.w3.org/2000/svg" focusable="false">
-            <defs>
-              <linearGradient id="clipMetal" x1="0" x2="1" y1="0" y2="1">
-                <stop offset="0%" stop-color="#8C8F92"/>
-                <stop offset="28%" stop-color="#D7D9DB"/>
-                <stop offset="50%" stop-color="#9A9DA0"/>
-                <stop offset="72%" stop-color="#ECEDEF"/>
-                <stop offset="100%" stop-color="#7E8286"/>
-              </linearGradient>
-              <linearGradient id="clipMetalDark" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0%" stop-color="#6F7377"/>
-                <stop offset="100%" stop-color="#A8ABAE"/>
-              </linearGradient>
-            </defs>
-            <!-- clip body -->
-            <path d="M14 30 L50 30 L54 38 L54 78 Q54 84 48 84 L16 84 Q10 84 10 78 L10 38 Z" fill="url(#clipMetal)" stroke="#7A7E82" stroke-width="1"/>
-            <path d="M14 30 L50 30 L52 36 L12 36 Z" fill="#BFC2C5" opacity="0.9"/>
-            <rect x="18" y="46" width="28" height="28" rx="2" fill="none" stroke="#7E8286" stroke-width="0.8" opacity="0.55"/>
-            <circle cx="32" cy="60" r="6.5" fill="none" stroke="#7E8286" stroke-width="0.8" opacity="0.55"/>
-            <!-- handles -->
-            <path d="M22 30 L18 6 Q17.5 3 20 3 L24 3 Q26.5 3 26 6 L24 30" fill="url(#clipMetalDark)" stroke="#7A7E82" stroke-width="0.9"/>
-            <path d="M40 30 L38 6 Q37.5 3 40 3 L44 3 Q46.5 3 46 6 L42 30" fill="url(#clipMetalDark)" stroke="#7A7E82" stroke-width="0.9"/>
-            <path d="M21.5 10 L22.8 10" stroke="#F3F4F5" stroke-width="0.8" opacity="0.7"/>
-            <path d="M41.2 10 L42.5 10" stroke="#F3F4F5" stroke-width="0.8" opacity="0.7"/>
-          </svg>
-        </div>
-
         <nav class="category-tabs" id="categoryNav" aria-label="دسته‌بندی منو">
           <!-- Categories are rendered by JavaScript -->
         </nav>
 
         <article class="menu-paper">
           <div class="paper-topline">
-            <span class="paper-topline-left">EST. FOR A HEALTHIER LIFE</span>
-            <span class="paper-topline-right">SPECIALTY CAFE MENU</span>
+            <span class="paper-topline-left">HEALTHY CAFE</span>
+            <span class="paper-topline-right">SPECIALTY MENU</span>
           </div>
 
-          <header class="menu-hero">
-            <p class="menu-kicker">YOUR DAILY DOSE OF GOODNESS</p>
-            <div class="menu-hero-row">
-              <div class="menu-title-block">
-                <p class="menu-brand-script">FitVita</p>
-                <h1 class="menu-title">FITVITA</h1>
-                <p class="menu-subtitle">منوی کافه سالم</p>
+          <header class="paper-brand">
+            <div class="paper-brand-lockup">
+              <div class="paper-logo-slot" aria-hidden="true">
+                <!-- <img class="paper-logo" src="./assets/images/logo.svg" alt="FITVITA"> -->
               </div>
-              <div class="menu-hero-note">
-                <span class="menu-hero-note-line"></span>
-                <p>انتخاب‌های سالم، باکیفیت و خوش‌طعم<br>برای سبک زندگی فعال تو</p>
+              <div class="paper-brand-text">
+                <p class="paper-brand-name">FITVITA</p>
+                <p class="paper-brand-tagline">GOOD FOOD. GOOD MOOD.</p>
               </div>
             </div>
+            <p class="paper-brand-note">انتخاب‌های سالم برای روزهای پرانرژی</p>
           </header>
 
-          <div class="menu-rule" aria-hidden="true">
-            <span class="menu-rule-line"></span>
-            <span class="menu-rule-diamond"></span>
-            <span class="menu-rule-line"></span>
+          <div class="paper-divider" aria-hidden="true">
+            <span class="paper-divider-line"></span>
+            <span class="paper-divider-gem"></span>
+            <span class="paper-divider-line"></span>
           </div>
 
-          <div class="menu-content" id="menuContent">
+          <div class="menu-content" id="menuContent" aria-live="polite">
             <div class="loading-state">در حال آماده‌سازی منو...</div>
           </div>
 
           <footer class="paper-footer">
             <div class="paper-footer-brand">
               <strong>FITVITA</strong>
-              <span>HEALTHY CAFE · ACTIVE LIFESTYLE</span>
+              <span>Healthy Cafe</span>
             </div>
-            <div class="paper-footer-mark" aria-hidden="true">
-              <span>GOOD</span>
-              <span>MOOD</span>
-            </div>
+            <p class="paper-footer-note">قیمت‌ها به ریال</p>
           </footer>
         </article>
       </div>
