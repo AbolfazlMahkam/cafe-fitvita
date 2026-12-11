@@ -1,13 +1,14 @@
-const menuData = {
+const demoMenuData = {
   categories: [
     {
       id: "drinks",
       name: "نوشیدنی‌ها",
       code: "01",
       tone: "cream",
+      sort_order: 1,
       products: [
         {
-          id: 1,
+          id: "demo-1",
           name: "اسموتی پروتئین",
           description: "موز، شیر، پروتئین وی و کره بادام‌زمینی",
           price: 185000,
@@ -15,7 +16,7 @@ const menuData = {
           available: true
         },
         {
-          id: 2,
+          id: "demo-2",
           name: "آیس لاته",
           description: "اسپرسو دوبل با شیر سرد",
           price: 125000,
@@ -23,7 +24,7 @@ const menuData = {
           available: true
         },
         {
-          id: 3,
+          id: "demo-3",
           name: "آب سبزیجات",
           description: "ترکیب تازه سبزیجات و لیمو",
           price: 95000,
@@ -37,9 +38,10 @@ const menuData = {
       name: "غذاهای سالم",
       code: "02",
       tone: "green",
+      sort_order: 2,
       products: [
         {
-          id: 4,
+          id: "demo-4",
           name: "چیکن فیت",
           description: "سینه مرغ گریل، سبزیجات تازه و سس مخصوص",
           price: 245000,
@@ -47,7 +49,7 @@ const menuData = {
           available: true
         },
         {
-          id: 5,
+          id: "demo-5",
           name: "ساندویچ پروتئینی",
           description: "نان سبوس‌دار، مرغ و سبزیجات",
           price: 195000,
@@ -61,9 +63,10 @@ const menuData = {
       name: "میان‌وعده",
       code: "03",
       tone: "espresso",
+      sort_order: 3,
       products: [
         {
-          id: 6,
+          id: "demo-6",
           name: "بار پروتئینی",
           description: "میان‌وعده مناسب بعد از تمرین",
           price: 85000,
@@ -75,6 +78,8 @@ const menuData = {
   ]
 };
 
+let menuData = { categories: [] };
+
 const categoryNav = document.querySelector("#categoryNav");
 const menuContent = document.querySelector("#menuContent");
 const menuPaper = document.querySelector("#menuPaper");
@@ -84,7 +89,7 @@ const themeToggle = document.querySelector("#themeToggle");
 const themeIcon = document.querySelector("#themeIcon");
 const yearEl = document.querySelector("#currentYear");
 
-let activeCategoryId = menuData.categories[0] ? menuData.categories[0].id : null;
+let activeCategoryId = null;
 let isSwitching = false;
 
 function escapeHtml(value) {
@@ -97,7 +102,7 @@ function escapeHtml(value) {
 }
 
 function formatPrice(price) {
-  return new Intl.NumberFormat("fa-IR").format(price);
+  return new Intl.NumberFormat("fa-IR").format(Number(price) || 0);
 }
 
 function formatCount(count) {
@@ -113,12 +118,16 @@ function getActiveCategory() {
   );
 }
 
-function getCategoryTone(category) {
-  const tone = category && category.tone;
-  if (tone === "green" || tone === "espresso" || tone === "cream") {
-    return tone;
-  }
+function normalizeTone(value) {
+  const tone = String(value || "").trim().toLowerCase();
+  if (tone === "green" || tone === "leaf") return "green";
+  if (tone === "espresso" || tone === "dark" || tone === "brown") return "espresso";
+  if (tone === "cream" || tone === "light" || tone === "gold") return "cream";
   return "cream";
+}
+
+function getCategoryTone(category) {
+  return normalizeTone(category && (category.tone || category.theme_color));
 }
 
 function prefersReducedMotion() {
@@ -177,11 +186,13 @@ function renderCategories() {
 }
 
 function renderProduct(product) {
-  const unavailableClass = product.available ? "" : " product-unavailable";
-  const safeName = escapeHtml(product.name);
-  const safeDescription = escapeHtml(product.description);
-  const safeImage = escapeHtml(product.image || "");
-  const hasImage = product.image && String(product.image).trim();
+  const isAvailable = product.available !== false && product.is_available !== false;
+  const unavailableClass = isAvailable ? "" : " product-unavailable";
+  const safeName = escapeHtml(product.name || "");
+  const safeDescription = escapeHtml(product.description || "");
+  const imageValue = product.image || product.image_url || "";
+  const safeImage = escapeHtml(imageValue);
+  const hasImage = imageValue && String(imageValue).trim();
 
   const imageMarkup = hasImage
     ? `<img class="product-thumb" src="${safeImage}" alt="${safeName}" loading="lazy">`
@@ -198,7 +209,7 @@ function renderProduct(product) {
         </div>
       </div>
       ${safeDescription ? `<p class="product-description">${safeDescription}</p>` : ""}
-      ${!product.available ? '<span class="unavailable-badge">ناموجود</span>' : ""}
+      ${!isAvailable ? '<span class="unavailable-badge">ناموجود</span>' : ""}
       ${imageMarkup}
     </article>
   `;
@@ -216,8 +227,8 @@ function renderActiveCategory() {
   activeCategoryId = category.id;
   syncPaperStack(category);
 
-  const products = [...category.products].sort((a, b) =>
-    a.name.localeCompare(b.name, "fa")
+  const products = [...(category.products || [])].sort((a, b) =>
+    String(a.name || "").localeCompare(String(b.name || ""), "fa")
   );
 
   const productsMarkup = products.length
@@ -229,7 +240,7 @@ function renderActiveCategory() {
       <div class="category-panel-header">
         <div class="category-panel-title-wrap">
           <span class="category-panel-index">${escapeHtml(category.code || "")}</span>
-          <h2 class="category-panel-title">${escapeHtml(category.name)}</h2>
+          <h2 class="category-panel-title">${escapeHtml(category.name || "")}</h2>
         </div>
         <span class="category-panel-count">${formatCount(products.length)}</span>
       </div>
@@ -385,12 +396,82 @@ function renderYear() {
   }).format(new Date());
 }
 
-function initializeMenu() {
+function normalizeMenuFromApi(categories, products) {
+  const safeCategories = Array.isArray(categories) ? categories : [];
+  const safeProducts = Array.isArray(products) ? products : [];
+
+  const sortedCategories = [...safeCategories]
+    .filter((category) => category && (category.is_active === true || category.is_active === "TRUE" || category.is_active === 1 || category.is_active === "1" || category.is_active === undefined))
+    .sort((a, b) => {
+      const ao = Number(a.sort_order || 0);
+      const bo = Number(b.sort_order || 0);
+      if (ao !== bo) return ao - bo;
+      return String(a.name || "").localeCompare(String(b.name || ""), "fa");
+    });
+
+  return {
+    categories: sortedCategories.map((category, index) => {
+      const categoryProducts = safeProducts
+        .filter((product) => String(product.category_id) === String(category.id))
+        .filter((product) => product && (product.is_available === true || product.is_available === "TRUE" || product.is_available === 1 || product.is_available === "1" || product.is_available === undefined))
+        .map((product) => ({
+          id: product.id,
+          name: product.name || "",
+          description: product.description || "",
+          price: Number(product.price) || 0,
+          image: product.image_url || product.image || "",
+          available: product.is_available !== false && product.is_available !== "FALSE" && product.is_available !== 0 && product.is_available !== "0",
+          sort_order: product.sort_order
+        }));
+
+      return {
+        id: String(category.id || ""),
+        name: String(category.name || ""),
+        code: String(category.code || "").trim() || String(index + 1).padStart(2, "0"),
+        tone: normalizeTone(category.theme_color || category.tone),
+        sort_order: Number(category.sort_order || index + 1),
+        products: categoryProducts
+      };
+    })
+  };
+}
+
+async function loadMenuData() {
+  const api = window.FitvitaData;
+  if (api && typeof api.isApiConfigured === "function" && api.isApiConfigured()) {
+    const result = await api.getMenu();
+    const normalized = normalizeMenuFromApi(result.categories, result.products);
+    if (normalized.categories.length > 0) {
+      return normalized;
+    }
+    // If API is configured but empty, fall back to demo so the menu is not blank during setup.
+    console.warn("FITVITA: API returned no active categories. Falling back to demo data.");
+    return demoMenuData;
+  }
+
+  return demoMenuData;
+}
+
+function renderMenuError() {
+  if (!menuContent) return;
+  menuContent.innerHTML = '<div class="empty-state">خطا در بارگذاری منو. لطفاً دوباره تلاش کنید.</div>';
+}
+
+async function initializeMenu() {
   renderYear();
-  renderCategories();
-  renderActiveCategory();
   setupCategoryNavigation();
   setupTheme();
+
+  try {
+    menuData = await loadMenuData();
+  } catch (error) {
+    console.error("FITVITA: failed to load menu data, using demo data.", error);
+    menuData = demoMenuData;
+  }
+
+  activeCategoryId = menuData.categories[0] ? menuData.categories[0].id : null;
+  renderCategories();
+  renderActiveCategory();
 }
 
 initializeMenu();

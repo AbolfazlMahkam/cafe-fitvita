@@ -1,4 +1,3 @@
-
 // Demo credentials.
 // These values are public because this authentication runs in the browser.
 const ADMIN_CREDENTIALS = {
@@ -13,185 +12,51 @@ const demoCategories = [
 ];
 
 const demoProducts = [
-  { name: "اسموتی پروتئین", category: "نوشیدنی‌ها", price: 185000, available: true },
-  { name: "آیس لاته", category: "نوشیدنی‌ها", price: 125000, available: true },
-  { name: "آب سبزیجات", category: "نوشیدنی‌ها", price: 95000, available: false },
-  { name: "چیکن فیت", category: "غذاهای سالم", price: 245000, available: true },
-  { name: "ساندویچ پروتئینی", category: "غذاهای سالم", price: 195000, available: true },
-  { name: "بار پروتئینی", category: "میان‌وعده", price: 85000, available: true }
+  { id: "demo-1", name: "اسموتی پروتئین", category: "نوشیدنی‌ها", category_id: "drinks", price: 185000, available: true },
+  { id: "demo-2", name: "آیس لاته", category: "نوشیدنی‌ها", category_id: "drinks", price: 125000, available: true },
+  { id: "demo-3", name: "آب سبزیجات", category: "نوشیدنی‌ها", category_id: "drinks", price: 95000, available: false },
+  { id: "demo-4", name: "چیکن فیت", category: "غذاهای سالم", category_id: "food", price: 245000, available: true },
+  { id: "demo-5", name: "ساندویچ پروتئینی", category: "غذاهای سالم", category_id: "food", price: 195000, available: true },
+  { id: "demo-6", name: "بار پروتئینی", category: "میان‌وعده", category_id: "snacks", price: 85000, available: true }
 ];
+
+let categories = [...demoCategories];
+let products = [...demoProducts];
 
 const $ = (selector) => document.querySelector(selector);
 
 const loginScreen = $("#loginScreen");
-const adminLayout = $("#adminLayout");
+const adminApp = $("#adminApp");
 const loginForm = $("#loginForm");
 const loginError = $("#loginError");
+const usernameInput = $("#username");
 const passwordInput = $("#password");
+const togglePassword = $("#togglePassword");
+const logoutButton = $("#logoutButton");
+const themeToggle = $("#themeToggle");
+const themeIcon = $("#themeIcon");
+const panelSubtitle = $("#panelSubtitle");
+const currentDate = $("#currentDate");
+const categoriesTable = $("#categoriesTable");
+const productsTable = $("#productsTable");
+const navButtons = Array.from(document.querySelectorAll(".nav-item[data-panel]"));
+const panels = Array.from(document.querySelectorAll(".panel[data-panel]"));
 
-const formatPrice = (price) =>
-  `${new Intl.NumberFormat("fa-IR").format(price)} ریال`;
-
-function showDashboard() {
-  loginScreen.hidden = true;
-  adminLayout.hidden = false;
-
-  renderDashboard();
-  renderProducts();
-  renderCategories();
-
-  $("#adminYear").textContent = new Date().getFullYear();
-  applyAdminTheme(getAdminTheme());
+function formatPrice(price) {
+  return new Intl.NumberFormat("fa-IR").format(Number(price) || 0);
 }
 
-function showLogin() {
-  adminLayout.hidden = true;
-  loginScreen.hidden = false;
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/\"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
-function handleLogin(event) {
-  event.preventDefault();
-
-  const username = $("#username").value.trim();
-  const password = passwordInput.value;
-
-  if (
-    username === ADMIN_CREDENTIALS.username &&
-    password === ADMIN_CREDENTIALS.password
-  ) {
-    sessionStorage.setItem("fitvita-admin-session", "active");
-    loginError.textContent = "";
-    loginForm.reset();
-    showDashboard();
-    return;
-  }
-
-  loginError.textContent = "نام کاربری یا رمز عبور صحیح نیست.";
-}
-
-function handleLogout() {
-  sessionStorage.removeItem("fitvita-admin-session");
-  $("#adminSidebar").classList.remove("open");
-  showLogin();
-}
-
-function renderStatus(available) {
-  return available
-    ? '<span class="status-badge status-available">● موجود</span>'
-    : '<span class="status-badge status-unavailable">● ناموجود</span>';
-}
-
-function renderProductRow(product) {
-  return `
-    <tr>
-      <td>${product.name}</td>
-      <td>${product.category}</td>
-      <td>${formatPrice(product.price)}</td>
-      <td>${renderStatus(product.available)}</td>
-    </tr>
-  `;
-}
-
-function renderDashboard() {
-  const available = demoProducts.filter((product) => product.available).length;
-  const unavailable = demoProducts.length - available;
-
-  $("#totalProducts").textContent =
-    new Intl.NumberFormat("fa-IR").format(demoProducts.length);
-
-  $("#availableProducts").textContent =
-    new Intl.NumberFormat("fa-IR").format(available);
-
-  $("#unavailableProducts").textContent =
-    new Intl.NumberFormat("fa-IR").format(unavailable);
-
-  $("#totalCategories").textContent =
-    new Intl.NumberFormat("fa-IR").format(demoCategories.length);
-
-  const recentProducts = [...demoProducts]
-    .sort((a, b) => a.name.localeCompare(b.name, "fa"))
-    .slice(0, 5);
-
-  $("#recentProductsBody").innerHTML =
-    recentProducts.map(renderProductRow).join("");
-}
-
-function renderProducts(searchTerm = "") {
-  const normalizedSearch = searchTerm.trim().toLocaleLowerCase("fa");
-
-  const filteredProducts = [...demoProducts]
-    .filter((product) =>
-      product.name.toLocaleLowerCase("fa").includes(normalizedSearch)
-    )
-    .sort((a, b) => a.name.localeCompare(b.name, "fa"));
-
-  $("#productsTableBody").innerHTML = filteredProducts.length
-    ? filteredProducts.map(renderProductRow).join("")
-    : '<tr><td colspan="4">محصولی پیدا نشد.</td></tr>';
-}
-
-function renderCategories() {
-  $("#adminCategories").innerHTML = demoCategories
-    .map((category) => {
-      const count = demoProducts.filter(
-        (product) => product.category === category.name
-      ).length;
-
-      return `
-        <article class="category-admin-card">
-          <span>SECTION ${category.code}</span>
-          <h3>${category.name}</h3>
-          <p>${category.description}</p>
-          <p>تعداد محصولات: ${new Intl.NumberFormat("fa-IR").format(count)}</p>
-        </article>
-      `;
-    })
-    .join("");
-}
-
-const pageTitles = {
-  dashboard: "داشبورد",
-  products: "مدیریت محصولات",
-  categories: "دسته‌بندی‌ها",
-  settings: "تنظیمات کافه"
-};
-
-function navigateToPage(pageName) {
-  const targetPage = $(`#${pageName}Page`);
-
-  if (!targetPage) return;
-
-  document.querySelectorAll(".admin-page").forEach((page) => {
-    page.classList.toggle("active", page === targetPage);
-  });
-
-  document.querySelectorAll(".sidebar-link[data-page]").forEach((button) => {
-    button.classList.toggle(
-      "active",
-      button.dataset.page === pageName
-    );
-  });
-
-  $("#pageTitle").textContent = pageTitles[pageName];
-  $("#adminSidebar").classList.remove("open");
-}
-
-function setupNavigation() {
-  document.querySelectorAll(".sidebar-link[data-page]").forEach((button) => {
-    button.addEventListener("click", () => {
-      navigateToPage(button.dataset.page);
-    });
-  });
-
-  document.querySelectorAll("[data-go-page]").forEach((button) => {
-    button.addEventListener("click", () => {
-      navigateToPage(button.dataset.goPage);
-    });
-  });
-}
-
-function getAdminTheme() {
-  const savedTheme = localStorage.getItem("fitvita-admin-theme");
+function getPreferredTheme() {
+  const savedTheme = localStorage.getItem("fitvita-theme");
 
   if (savedTheme === "light" || savedTheme === "dark") {
     return savedTheme;
@@ -202,107 +67,270 @@ function getAdminTheme() {
     : "light";
 }
 
-function applyAdminTheme(theme) {
+function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
-  $("#adminThemeToggle").textContent = theme === "dark" ? "☾" : "☼";
-}
 
-function setupAdminTheme() {
-  let currentTheme = getAdminTheme();
+  if (themeIcon) {
+    themeIcon.textContent = theme === "dark" ? "☾" : "☼";
+  }
 
-  applyAdminTheme(currentTheme);
-
-  $("#adminThemeToggle").addEventListener("click", () => {
-    currentTheme = currentTheme === "dark" ? "light" : "dark";
-
-    localStorage.setItem("fitvita-admin-theme", currentTheme);
-    applyAdminTheme(currentTheme);
-  });
-}
-
-function setupPasswordToggle() {
-  $("#togglePassword").addEventListener("click", () => {
-    const isPassword = passwordInput.type === "password";
-
-    passwordInput.type = isPassword ? "text" : "password";
-    $("#togglePassword").textContent = isPassword ? "مخفی" : "نمایش";
-    $("#togglePassword").setAttribute(
+  if (themeToggle) {
+    themeToggle.setAttribute(
       "aria-label",
-      isPassword ? "مخفی کردن رمز عبور" : "نمایش رمز عبور"
+      theme === "dark" ? "تغییر به پوسته روشن" : "تغییر به پوسته تیره"
     );
-  });
+  }
 }
 
-function setupMobileMenu() {
-  $("#mobileMenuButton").addEventListener("click", () => {
-    $("#adminSidebar").classList.toggle("open");
+function setupTheme() {
+  let currentTheme = getPreferredTheme();
+  applyTheme(currentTheme);
+
+  if (themeToggle) {
+    themeToggle.addEventListener("click", () => {
+      currentTheme = currentTheme === "dark" ? "light" : "dark";
+      localStorage.setItem("fitvita-theme", currentTheme);
+      applyTheme(currentTheme);
+    });
+  }
+
+  const media = window.matchMedia("(prefers-color-scheme: dark)");
+  const handleSystemChange = (event) => {
+    const savedTheme = localStorage.getItem("fitvita-theme");
+    if (savedTheme === "light" || savedTheme === "dark") return;
+    currentTheme = event.matches ? "dark" : "light";
+    applyTheme(currentTheme);
+  };
+
+  if (typeof media.addEventListener === "function") {
+    media.addEventListener("change", handleSystemChange);
+  } else if (typeof media.addListener === "function") {
+    media.addListener(handleSystemChange);
+  }
+}
+
+function renderDate() {
+  if (!currentDate) return;
+
+  currentDate.textContent = new Intl.DateTimeFormat("fa-IR", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric"
+  }).format(new Date());
+}
+
+function isAuthenticated() {
+  return sessionStorage.getItem("fitvita-admin-auth") === "true";
+}
+
+function showDashboard() {
+  loginScreen.hidden = true;
+  adminApp.hidden = false;
+}
+
+function showLogin() {
+  adminApp.hidden = true;
+  loginScreen.hidden = false;
+}
+
+function activatePanel(panelName) {
+  navButtons.forEach((button) => {
+    const isActive = button.dataset.panel === panelName;
+    button.classList.toggle("active", isActive);
+    button.setAttribute("aria-selected", String(isActive));
   });
 
-  document.addEventListener("click", (event) => {
-    const sidebar = $("#adminSidebar");
-    const menuButton = $("#mobileMenuButton");
+  panels.forEach((panel) => {
+    panel.classList.toggle("active", panel.dataset.panel === panelName);
+  });
 
-    if (
-      window.innerWidth <= 700 &&
-      sidebar.classList.contains("open") &&
-      !sidebar.contains(event.target) &&
-      !menuButton.contains(event.target)
-    ) {
-      sidebar.classList.remove("open");
+  if (panelSubtitle) {
+    panelSubtitle.textContent =
+      panelName === "categories" ? "مدیریت دسته‌بندی‌ها" : "مدیریت محصولات";
+  }
+}
+
+function renderCategories() {
+  if (!categoriesTable) return;
+
+  categoriesTable.innerHTML = categories
+    .map((category, index) => {
+      const code = String(category.code || index + 1).padStart(2, "0");
+      return `
+      <tr>
+        <td class="table-code">${escapeHtml(code)}</td>
+        <td><strong>${escapeHtml(category.name || "")}</strong></td>
+        <td>${escapeHtml(category.description || "")}</td>
+        <td>
+          <div class="row-actions">
+            <button class="row-action" type="button" disabled>ویرایش</button>
+            <button class="row-action" type="button" disabled>حذف</button>
+          </div>
+        </td>
+      </tr>
+    `;
+    })
+    .join("");
+}
+
+function renderProducts() {
+  if (!productsTable) return;
+
+  productsTable.innerHTML = products
+    .map((product) => {
+      const isAvailable = product.available !== false && product.is_available !== false;
+      const categoryName = product.category || product.category_name || "";
+      return `
+      <tr>
+        <td><strong>${escapeHtml(product.name || "")}</strong></td>
+        <td>${escapeHtml(categoryName)}</td>
+        <td>${formatPrice(product.price)} ریال</td>
+        <td>
+          <span class="status-badge ${isAvailable ? "available" : "unavailable"}">
+            ${isAvailable ? "موجود" : "ناموجود"}
+          </span>
+        </td>
+        <td>
+          <div class="row-actions">
+            <button class="row-action" type="button" disabled>ویرایش</button>
+            <button class="row-action" type="button" disabled>حذف</button>
+          </div>
+        </td>
+      </tr>
+    `;
+    })
+    .join("");
+}
+
+function normalizeAdminData(apiCategories, apiProducts) {
+  const cats = Array.isArray(apiCategories) ? apiCategories : [];
+  const prods = Array.isArray(apiProducts) ? apiProducts : [];
+
+  const normalizedCategories = [...cats]
+    .sort((a, b) => (Number(a.sort_order || 0) - Number(b.sort_order || 0)) || String(a.name || "").localeCompare(String(b.name || ""), "fa"))
+    .map((category, index) => ({
+      id: category.id,
+      name: category.name || "",
+      code: String(category.code || index + 1).padStart(2, "0"),
+      description: category.description || "",
+      sort_order: category.sort_order,
+      is_active: category.is_active !== false
+    }));
+
+  const categoryNameById = {};
+  normalizedCategories.forEach((category) => {
+    categoryNameById[String(category.id)] = category.name;
+  });
+
+  const normalizedProducts = [...prods]
+    .sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "fa"))
+    .map((product) => ({
+      id: product.id,
+      name: product.name || "",
+      category: categoryNameById[String(product.category_id)] || product.category || "",
+      category_id: product.category_id || "",
+      price: Number(product.price) || 0,
+      available: product.is_available !== false && product.is_available !== "FALSE" && product.is_available !== 0 && product.is_available !== "0",
+      image_url: product.image_url || "",
+      description: product.description || ""
+    }));
+
+  return { categories: normalizedCategories, products: normalizedProducts };
+}
+
+async function loadAdminData() {
+  const api = window.FitvitaData;
+  if (api && typeof api.isApiConfigured === "function" && api.isApiConfigured()) {
+    try {
+      const [apiCategories, apiProducts] = await Promise.all([
+        api.getCategories({ includeInactive: true }),
+        api.getProducts({ includeUnavailable: true })
+      ]);
+      const normalized = normalizeAdminData(apiCategories, apiProducts);
+      categories = normalized.categories.length ? normalized.categories : [...demoCategories];
+      products = normalized.products.length ? normalized.products : [...demoProducts];
+      return;
+    } catch (error) {
+      console.error("FITVITA admin: failed to load API data, using demo data.", error);
     }
+  }
+
+  categories = [...demoCategories];
+  products = [...demoProducts];
+}
+
+function setupLogin() {
+  if (togglePassword && passwordInput) {
+    togglePassword.addEventListener("click", () => {
+      const isHidden = passwordInput.type === "password";
+      passwordInput.type = isHidden ? "text" : "password";
+      togglePassword.textContent = isHidden ? "پنهان کردن" : "نمایش";
+      togglePassword.setAttribute("aria-pressed", String(isHidden));
+    });
+  }
+
+  if (loginForm) {
+    loginForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value;
+
+      const isValid =
+        username === ADMIN_CREDENTIALS.username &&
+        password === ADMIN_CREDENTIALS.password;
+
+      if (!isValid) {
+        loginError.hidden = false;
+        passwordInput.value = "";
+        passwordInput.focus();
+        return;
+      }
+
+      loginError.hidden = true;
+      sessionStorage.setItem("fitvita-admin-auth", "true");
+      openDashboard();
+    });
+  }
+
+  if (logoutButton) {
+    logoutButton.addEventListener("click", () => {
+      sessionStorage.removeItem("fitvita-admin-auth");
+      showLogin();
+      loginForm.reset();
+      loginError.hidden = true;
+      passwordInput.type = "password";
+      togglePassword.textContent = "نمایش";
+      togglePassword.setAttribute("aria-pressed", "false");
+    });
+  }
+}
+
+function setupNavigation() {
+  navButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      activatePanel(button.dataset.panel);
+    });
   });
 }
 
-function setupProductSearch() {
-  $("#productSearch").addEventListener("input", (event) => {
-    renderProducts(event.target.value);
-  });
-}
-
-function setupSettings() {
-  const savedSettings = JSON.parse(
-    localStorage.getItem("fitvita-demo-settings") || "{}"
-  );
-
-  $("#cafeName").value = savedSettings.name || "FITVITA";
-  $("#cafeTagline").value =
-    savedSettings.tagline || "Healthy Food · Better You";
-  $("#cafePhone").value = savedSettings.phone || "";
-  $("#cafeInstagram").value = savedSettings.instagram || "";
-
-  $("#saveSettingsButton").addEventListener("click", () => {
-    const settings = {
-      name: $("#cafeName").value.trim(),
-      tagline: $("#cafeTagline").value.trim(),
-      phone: $("#cafePhone").value.trim(),
-      instagram: $("#cafeInstagram").value.trim()
-    };
-
-    localStorage.setItem(
-      "fitvita-demo-settings",
-      JSON.stringify(settings)
-    );
-
-    $("#settingsFeedback").textContent =
-      "تنظیمات نمونه در همین مرورگر ذخیره شد.";
-  });
+async function openDashboard() {
+  showDashboard();
+  await loadAdminData();
+  renderCategories();
+  renderProducts();
+  activatePanel("products");
 }
 
 function initializeAdmin() {
-  loginForm.addEventListener("submit", handleLogin);
-  $("#logoutButton").addEventListener("click", handleLogout);
-
-  setupPasswordToggle();
+  setupTheme();
+  renderDate();
+  setupLogin();
   setupNavigation();
-  setupMobileMenu();
-  setupProductSearch();
-  setupSettings();
-  setupAdminTheme();
 
-  $("#adminYear").textContent = new Date().getFullYear();
-
-  if (sessionStorage.getItem("fitvita-admin-session") === "active") {
-    showDashboard();
+  if (isAuthenticated()) {
+    openDashboard();
   } else {
     showLogin();
   }
