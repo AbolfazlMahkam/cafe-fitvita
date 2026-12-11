@@ -4,6 +4,7 @@ const menuData = {
       id: "drinks",
       name: "نوشیدنی‌ها",
       code: "01",
+      tone: "cream",
       products: [
         {
           id: 1,
@@ -35,6 +36,7 @@ const menuData = {
       id: "food",
       name: "غذاهای سالم",
       code: "02",
+      tone: "green",
       products: [
         {
           id: 4,
@@ -58,6 +60,7 @@ const menuData = {
       id: "snacks",
       name: "میان‌وعده",
       code: "03",
+      tone: "espresso",
       products: [
         {
           id: 6,
@@ -74,11 +77,13 @@ const menuData = {
 
 const categoryNav = document.querySelector("#categoryNav");
 const menuContent = document.querySelector("#menuContent");
+const menuPaper = document.querySelector("#menuPaper");
 const themeToggle = document.querySelector("#themeToggle");
 const themeIcon = document.querySelector("#themeIcon");
 const yearEl = document.querySelector("#currentYear");
 
 let activeCategoryId = menuData.categories[0] ? menuData.categories[0].id : null;
+let isSwitching = false;
 
 function escapeHtml(value) {
   return String(value)
@@ -106,15 +111,34 @@ function getActiveCategory() {
   );
 }
 
+function getCategoryTone(category) {
+  const tone = category && category.tone;
+  if (tone === "green" || tone === "espresso" || tone === "cream") {
+    return tone;
+  }
+  return "cream";
+}
+
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function applyPaperTone(tone) {
+  if (!menuPaper) return;
+  menuPaper.classList.remove("tone-cream", "tone-green", "tone-espresso");
+  menuPaper.classList.add("tone-" + tone);
+}
+
 function renderCategories() {
   if (!categoryNav) return;
 
   categoryNav.innerHTML = menuData.categories
     .map((category) => {
       const isActive = category.id === activeCategoryId;
+      const tone = getCategoryTone(category);
       return `
         <button
-          class="category-tab${isActive ? " active" : ""}"
+          class="category-tab tone-${escapeHtml(tone)}${isActive ? " active" : ""}"
           type="button"
           data-category-id="${escapeHtml(category.id)}"
           aria-pressed="${isActive ? "true" : "false"}"
@@ -132,11 +156,11 @@ function renderProduct(product) {
   const safeName = escapeHtml(product.name);
   const safeDescription = escapeHtml(product.description);
   const safeImage = escapeHtml(product.image || "");
+  const hasImage = product.image && String(product.image).trim();
 
-  const imageMarkup =
-    product.image && String(product.image).trim()
-      ? `<img class="product-thumb" src="${safeImage}" alt="${safeName}" loading="lazy">`
-      : "";
+  const imageMarkup = hasImage
+    ? `<img class="product-thumb" src="${safeImage}" alt="${safeName}" loading="lazy">`
+    : "";
 
   return `
     <article class="product-item${unavailableClass}">
@@ -164,8 +188,8 @@ function renderActiveCategory() {
     return;
   }
 
-  // Keep state in sync if fallback was used.
   activeCategoryId = category.id;
+  applyPaperTone(getCategoryTone(category));
 
   const products = [...category.products].sort((a, b) =>
     a.name.localeCompare(b.name, "fa")
@@ -189,15 +213,74 @@ function renderActiveCategory() {
   `;
 }
 
+function finishSwitch(categoryId) {
+  activeCategoryId = categoryId;
+  renderCategories();
+  renderActiveCategory();
+  isSwitching = false;
+}
+
 function selectCategory(categoryId) {
-  if (!categoryId || categoryId === activeCategoryId) return;
+  if (!categoryId || categoryId === activeCategoryId || isSwitching) return;
 
   const exists = menuData.categories.some((category) => category.id === categoryId);
   if (!exists) return;
 
-  activeCategoryId = categoryId;
-  renderCategories();
-  renderActiveCategory();
+  // No motion: switch instantly.
+  if (prefersReducedMotion() || !menuContent) {
+    finishSwitch(categoryId);
+    return;
+  }
+
+  isSwitching = true;
+  menuContent.classList.add("is-leaving");
+
+  const completeLeave = () => {
+    menuContent.removeEventListener("transitionend", onTransitionEnd);
+    menuContent.classList.remove("is-leaving");
+
+    // Switch content and paper tone while content is hidden.
+    activeCategoryId = categoryId;
+    renderCategories();
+    renderActiveCategory();
+
+    // Enter animation: start offset, then settle.
+    menuContent.classList.add("is-entering");
+    // Force reflow so the entering state is applied before removal.
+    void menuContent.offsetWidth;
+
+    requestAnimationFrame(() => {
+      menuContent.classList.remove("is-entering");
+    });
+
+    const release = () => {
+      menuContent.removeEventListener("transitionend", onEnterEnd);
+      window.clearTimeout(enterFallback);
+      isSwitching = false;
+    };
+
+    const onEnterEnd = (event) => {
+      if (event.target !== menuContent || event.propertyName !== "opacity") return;
+      release();
+    };
+
+    const enterFallback = window.setTimeout(release, 260);
+
+    menuContent.addEventListener("transitionend", onEnterEnd);
+  };
+
+  const onTransitionEnd = (event) => {
+    if (event.target !== menuContent || event.propertyName !== "opacity") return;
+    window.clearTimeout(leaveFallback);
+    completeLeave();
+  };
+
+  const leaveFallback = window.setTimeout(() => {
+    menuContent.removeEventListener("transitionend", onTransitionEnd);
+    completeLeave();
+  }, 220);
+
+  menuContent.addEventListener("transitionend", onTransitionEnd);
 }
 
 function setupCategoryNavigation() {

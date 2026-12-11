@@ -4,64 +4,80 @@
 
 .menu-shell {
   width: min(100% - 32px, 1180px);
-  margin: 8px auto 40px;
+  margin: 8px auto 28px;
+  min-height: calc(100vh - 170px);
+  min-height: calc(100svh - 170px);
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
 }
 
 .menu-stage {
+  --paper-top: 22px;
+  --paper-right: 46px;
+  --paper-bottom: 18px;
+  --paper-left: 18px;
+  --paper-offset: 7px;
   position: relative;
   width: min(100%, 900px);
   margin: 0 auto;
   /* right padding reserves space for tabs that extend outside the paper */
-  padding: 22px 46px 18px 18px;
+  padding: var(--paper-top) var(--paper-right) var(--paper-bottom) var(--paper-left);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
-/* Shared paper layer base */
+/* Shared paper layer base: same size/anchor, parallel edges */
 .paper-layer {
   position: absolute;
+  top: var(--paper-top);
+  right: var(--paper-right);
+  bottom: var(--paper-bottom);
+  left: var(--paper-left);
   border-radius: 4px;
   box-shadow: var(--shadow-layer);
   pointer-events: none;
 }
 
-/* Back layer: dark espresso brown */
+/* Back layer: dark espresso brown (consistent offset) */
 .paper-back {
-  top: 28px;
-  right: 64px;
-  bottom: -8px;
-  left: -8px;
+  transform: translate(calc(var(--paper-offset) * -2), calc(var(--paper-offset) * 2));
   background:
     linear-gradient(165deg, rgba(255, 255, 255, 0.04), transparent 40%),
     linear-gradient(180deg, #4A372D 0%, var(--espresso) 100%);
-  transform: rotate(-1.4deg);
-  transform-origin: center;
 }
 
-/* Middle layer: rich forest green */
+/* Middle layer: rich forest green (consistent offset) */
 .paper-mid {
-  top: 10px;
-  right: 52px;
-  bottom: 10px;
-  left: 14px;
+  transform: translate(calc(var(--paper-offset) * -1), calc(var(--paper-offset) * 1));
   background:
     linear-gradient(160deg, rgba(212, 175, 55, 0.08), transparent 35%),
     linear-gradient(180deg, #16331A 0%, var(--forest-green) 100%);
-  transform: rotate(0.75deg);
-  transform-origin: center;
 }
 
 /* Front wrapper: shared positioning context for paper + tabs */
 .paper-front {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
 }
 
-/* Front sheet (warm cream) */
+/* Front sheet (active category paper) */
 .menu-paper {
   position: relative;
   z-index: 2;
-  min-height: 560px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 620px;
+  min-height: clamp(560px, calc(100vh - 170px), 1040px);
+  min-height: clamp(560px, calc(100svh - 170px), 1040px);
   background-color: var(--paper-bg);
   background-image:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0) 16%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 16%),
     linear-gradient(180deg, transparent, rgba(11, 31, 15, 0.012));
   border: 1px solid rgba(11, 31, 15, 0.09);
   border-radius: 4px;
@@ -69,16 +85,72 @@
   padding: 34px 42px 28px;
   overflow: hidden;
   transition:
-    background-color var(--transition),
-    border-color var(--transition),
-    box-shadow var(--transition);
+    background-color 260ms ease,
+    color 260ms ease,
+    border-color 260ms ease,
+    box-shadow 260ms ease;
 }
 
-[data-theme="dark"] .menu-paper {
-  border-color: rgba(248, 247, 241, 0.08);
-  background-image:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0) 16%),
-    linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.08));
+/* ==========================================
+   PAPER TONES (CATEGORY-DRIVEN SHEET COLORS)
+   ========================================== */
+
+.menu-paper.tone-cream {
+  --sheet-bg: #F8F7F1;
+  --sheet-text: #1A241B;
+  --sheet-muted: #666B61;
+  --sheet-line: rgba(11, 31, 15, 0.14);
+  --sheet-line-strong: rgba(11, 31, 15, 0.26);
+  --sheet-accent: #2E4A2E;
+  --sheet-accent-soft: #2E4A2E;
+  --sheet-gold: #B8941F;
+  background-color: var(--sheet-bg);
+  color: var(--sheet-text);
+}
+
+.menu-paper.tone-green {
+  --sheet-bg: #2E4A2E;
+  --sheet-text: #F6F5EE;
+  --sheet-muted: #D4DDD0;
+  --sheet-line: rgba(248, 247, 241, 0.2);
+  --sheet-line-strong: rgba(248, 247, 241, 0.38);
+  --sheet-accent: #F3EEDC;
+  --sheet-accent-soft: #E7EBDD;
+  --sheet-gold: #E2C66A;
+  background-color: var(--sheet-bg);
+  color: var(--sheet-text);
+}
+
+.menu-paper.tone-espresso {
+  --sheet-bg: #4A342A;
+  --sheet-text: #F8F5EF;
+  --sheet-muted: #E0D6CB;
+  --sheet-line: rgba(248, 245, 239, 0.2);
+  --sheet-line-strong: rgba(248, 245, 239, 0.38);
+  --sheet-accent: #F3EBDD;
+  --sheet-accent-soft: #EFE6D5;
+  --sheet-gold: #E3C86D;
+  background-color: var(--sheet-bg);
+  color: var(--sheet-text);
+}
+
+/* Dark theme: keep category identity, slightly tune cream for comfort */
+[data-theme="dark"] .menu-paper.tone-cream {
+  --sheet-bg: #F2EFE6;
+  --sheet-text: #182219;
+  --sheet-muted: #5E665B;
+  --sheet-line: rgba(11, 31, 15, 0.16);
+  --sheet-line-strong: rgba(11, 31, 15, 0.28);
+  --sheet-accent: #2E4A2E;
+  --sheet-accent-soft: #2E4A2E;
+  --sheet-gold: #A8871C;
+  background-color: var(--sheet-bg);
+  color: var(--sheet-text);
+}
+
+[data-theme="dark"] .menu-paper.tone-green,
+[data-theme="dark"] .menu-paper.tone-espresso {
+  border-color: rgba(248, 247, 241, 0.1);
 }
 
 /* Subtle paper texture */
@@ -155,21 +227,27 @@
   outline-offset: 2px;
 }
 
-/* Alternating tab backgrounds */
-.category-tab:nth-child(odd) {
-  background: var(--forest-green);
+/* Tab tone colors (match category paper colors) */
+.category-tab.tone-cream {
+  background: #F8F7F1;
+  color: #1A241B;
+  border-color: rgba(11, 31, 15, 0.16);
 }
 
-.category-tab:nth-child(even) {
-  background: var(--espresso);
+.category-tab.tone-green {
+  background: #2E4A2E;
+  color: #F6F5EE;
+  border-color: rgba(248, 247, 241, 0.16);
 }
 
-/* Active tab: looks like the selected paper tab / connected to front sheet */
+.category-tab.tone-espresso {
+  background: #4A342A;
+  color: #F8F5EF;
+  border-color: rgba(248, 245, 239, 0.16);
+}
+
+/* Active tab: visually connected to the front sheet */
 .category-tab.active {
-  background: var(--paper-bg);
-  color: var(--forest-green);
-  border-color: rgba(11, 31, 15, 0.14);
-  border-left: none;
   box-shadow: 2px 2px 6px rgba(20, 14, 10, 0.1);
   font-weight: 700;
 }
@@ -190,9 +268,124 @@
   position: relative;
 }
 
-[data-theme="dark"] .category-tab.active {
-  color: #F0EEE6;
-  border-color: rgba(248, 247, 241, 0.12);
+[data-theme="dark"] .category-tab.tone-cream {
+  background: #F2EFE6;
+  color: #182219;
+}
+
+/* Tone-aware component colors */
+.menu-paper.tone-cream {
+  border-color: rgba(11, 31, 15, 0.09);
+}
+
+.menu-paper.tone-green,
+.menu-paper.tone-espresso {
+  border-color: rgba(248, 247, 241, 0.16);
+}
+
+.menu-paper .paper-topline {
+  border-bottom-color: var(--sheet-line);
+  color: var(--sheet-muted);
+}
+
+.menu-paper .paper-brand-name {
+  color: var(--sheet-accent);
+}
+
+.menu-paper .paper-brand-tagline {
+  color: var(--sheet-muted);
+}
+
+.menu-paper .paper-brand-note {
+  color: var(--sheet-muted);
+}
+
+.menu-paper .paper-divider-line {
+  background: linear-gradient(to left, rgba(212, 175, 55, 0.55), var(--sheet-line));
+}
+
+.menu-paper .paper-divider-line:last-child {
+  background: linear-gradient(to right, rgba(212, 175, 55, 0.55), var(--sheet-line));
+}
+
+.menu-paper .paper-divider-gem {
+  border-color: var(--sheet-gold);
+}
+
+.menu-paper .category-panel-header {
+  border-bottom-color: var(--sheet-line-strong);
+}
+
+.menu-paper .category-panel-index {
+  color: var(--sheet-gold);
+}
+
+.menu-paper .category-panel-title {
+  color: var(--sheet-accent);
+}
+
+.menu-paper .category-panel-count {
+  color: var(--sheet-muted);
+}
+
+.menu-paper .product-item {
+  border-bottom-color: var(--sheet-line);
+}
+
+.menu-paper .product-name {
+  color: var(--sheet-text);
+}
+
+.menu-paper .product-leader {
+  border-bottom-color: var(--sheet-line-strong);
+}
+
+.menu-paper .product-price {
+  color: var(--sheet-accent-soft);
+}
+
+.menu-paper .price-unit {
+  color: var(--sheet-muted);
+}
+
+.menu-paper .product-description {
+  color: var(--sheet-muted);
+}
+
+.menu-paper .product-unavailable .product-name {
+  color: var(--sheet-muted);
+}
+
+.menu-paper .product-unavailable .product-price {
+  color: var(--sheet-muted);
+}
+
+.menu-paper .unavailable-badge {
+  color: #D6A79A;
+  border-bottom-color: rgba(214, 167, 154, 0.4);
+}
+
+.menu-paper.tone-cream .unavailable-badge {
+  color: #A06A5A;
+  border-bottom-color: rgba(160, 106, 90, 0.35);
+}
+
+.menu-paper .paper-footer {
+  border-top-color: var(--sheet-line);
+}
+
+.menu-paper .paper-footer-brand strong {
+  color: var(--sheet-accent);
+}
+
+.menu-paper .paper-footer-brand span,
+.menu-paper .paper-footer-note {
+  color: var(--sheet-muted);
+}
+
+.menu-paper .empty-state,
+.menu-paper .loading-state {
+  color: var(--sheet-muted);
 }
 
 /* ==========================================
@@ -317,7 +510,35 @@
    ========================================== */
 
 .menu-content {
-  min-height: 280px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  opacity: 1;
+  transform: translateX(0);
+  transition: opacity 180ms ease, transform 180ms ease;
+  will-change: opacity, transform;
+}
+
+.menu-content.is-leaving {
+  opacity: 0;
+  transform: translateX(10px);
+}
+
+.menu-content.is-entering {
+  opacity: 0;
+  transform: translateX(-10px);
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-paper,
+  .category-tab,
+  .menu-content {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
 }
 
 .category-panel {
@@ -512,6 +733,7 @@
 
 .loading-state,
 .empty-state {
+  margin: auto;
   padding: 42px 10px;
   text-align: center;
   font-family: var(--font-persian);
@@ -571,22 +793,16 @@
 @media (max-width: 900px) {
   .menu-stage {
     width: min(100%, 760px);
-    padding: 20px 42px 16px 14px;
-  }
-
-  .paper-back {
-    right: 58px;
-    left: -4px;
-  }
-
-  .paper-mid {
-    right: 48px;
-    left: 10px;
+    --paper-top: 20px;
+    --paper-right: 42px;
+    --paper-bottom: 16px;
+    --paper-left: 14px;
+    --paper-offset: 6px;
   }
 
   .menu-paper {
     padding: 30px 30px 24px;
-    min-height: 500px;
+    min-height: clamp(500px, calc(100svh - 160px), 960px);
   }
 
   .category-tabs {
@@ -605,33 +821,23 @@
 @media (max-width: 680px) {
   .menu-shell {
     width: min(100% - 20px, 1180px);
-    margin: 4px auto 28px;
+    margin: 4px auto 24px;
+    min-height: calc(100vh - 136px);
+    min-height: calc(100svh - 136px);
   }
 
   .menu-stage {
     width: 100%;
-    padding: 16px 38px 14px 8px;
-  }
-
-  .paper-back {
-    top: 20px;
-    right: 50px;
-    bottom: -6px;
-    left: -2px;
-    transform: rotate(-1deg);
-  }
-
-  .paper-mid {
-    top: 8px;
-    right: 42px;
-    bottom: 8px;
-    left: 6px;
-    transform: rotate(0.6deg);
+    --paper-top: 16px;
+    --paper-right: 38px;
+    --paper-bottom: 14px;
+    --paper-left: 8px;
+    --paper-offset: 5px;
   }
 
   .menu-paper {
     padding: 24px 20px 20px;
-    min-height: 420px;
+    min-height: clamp(420px, calc(100svh - 150px), 920px);
   }
 
   .category-tabs {
@@ -708,29 +914,22 @@
 @media (max-width: 420px) {
   .menu-shell {
     width: min(100% - 14px, 1180px);
+    margin: 2px auto 18px;
+    min-height: calc(100vh - 126px);
+    min-height: calc(100svh - 126px);
   }
 
   .menu-stage {
-    padding: 14px 34px 12px 4px;
-  }
-
-  .paper-back {
-    top: 16px;
-    right: 44px;
-    bottom: -4px;
-    left: -2px;
-  }
-
-  .paper-mid {
-    top: 6px;
-    right: 38px;
-    bottom: 6px;
-    left: 4px;
+    --paper-top: 14px;
+    --paper-right: 34px;
+    --paper-bottom: 12px;
+    --paper-left: 4px;
+    --paper-offset: 4px;
   }
 
   .menu-paper {
     padding: 20px 16px 18px;
-    min-height: 380px;
+    min-height: clamp(360px, calc(100svh - 140px), 900px);
   }
 
   .category-tabs {
@@ -797,15 +996,11 @@
 
 @media (max-width: 360px) {
   .menu-stage {
-    padding: 12px 36px 10px 2px;
-  }
-
-  .paper-back {
-    right: 44px;
-  }
-
-  .paper-mid {
-    right: 38px;
+    --paper-top: 12px;
+    --paper-right: 34px;
+    --paper-bottom: 10px;
+    --paper-left: 4px;
+    --paper-offset: 3px;
   }
 
   .category-tabs {
