@@ -26,28 +26,16 @@ let products = [...demoProducts];
 const $ = (selector) => document.querySelector(selector);
 
 const loginScreen = $("#loginScreen");
-const adminApp = $("#adminApp");
+const adminLayout = $("#adminLayout");
 const loginForm = $("#loginForm");
 const loginError = $("#loginError");
-const usernameInput = $("#username");
 const passwordInput = $("#password");
-const togglePassword = $("#togglePassword");
-const logoutButton = $("#logoutButton");
-const themeToggle = $("#themeToggle");
-const themeIcon = $("#themeIcon");
-const panelSubtitle = $("#panelSubtitle");
-const currentDate = $("#currentDate");
-const categoriesTable = $("#categoriesTable");
-const productsTable = $("#productsTable");
-const navButtons = Array.from(document.querySelectorAll(".nav-item[data-panel]"));
-const panels = Array.from(document.querySelectorAll(".panel[data-panel]"));
 
-function formatPrice(price) {
-  return new Intl.NumberFormat("fa-IR").format(Number(price) || 0);
-}
+const formatPrice = (price) =>
+  `${new Intl.NumberFormat("fa-IR").format(Number(price) || 0)} ریال`;
 
 function escapeHtml(value) {
-  return String(value)
+  return String(value ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
@@ -55,8 +43,173 @@ function escapeHtml(value) {
     .replace(/'/g, "&#39;");
 }
 
-function getPreferredTheme() {
-  const savedTheme = localStorage.getItem("fitvita-theme");
+function showLogin() {
+  if (adminLayout) adminLayout.hidden = true;
+  if (loginScreen) loginScreen.hidden = false;
+}
+
+function showDashboard() {
+  if (loginScreen) loginScreen.hidden = true;
+  if (adminLayout) adminLayout.hidden = false;
+
+  renderDashboard();
+  renderProducts();
+  renderCategories();
+
+  const yearEl = $("#adminYear");
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
+  applyAdminTheme(getAdminTheme());
+}
+
+function handleLogin(event) {
+  event.preventDefault();
+
+  const usernameEl = $("#username");
+  const username = usernameEl ? usernameEl.value.trim() : "";
+  const password = passwordInput ? passwordInput.value : "";
+
+  if (
+    username === ADMIN_CREDENTIALS.username &&
+    password === ADMIN_CREDENTIALS.password
+  ) {
+    sessionStorage.setItem("fitvita-admin-session", "active");
+    if (loginError) loginError.textContent = "";
+    if (loginForm && typeof loginForm.reset === "function") loginForm.reset();
+    openDashboard();
+    return;
+  }
+
+  if (loginError) loginError.textContent = "نام کاربری یا رمز عبور صحیح نیست.";
+}
+
+function handleLogout() {
+  sessionStorage.removeItem("fitvita-admin-session");
+  const sidebar = $("#adminSidebar");
+  if (sidebar) sidebar.classList.remove("open");
+  showLogin();
+}
+
+function renderStatus(available) {
+  return available
+    ? '<span class="status-badge status-available">● موجود</span>'
+    : '<span class="status-badge status-unavailable">● ناموجود</span>';
+}
+
+function renderProductRow(product) {
+  return `
+    <tr>
+      <td>${escapeHtml(product.name)}</td>
+      <td>${escapeHtml(product.category)}</td>
+      <td>${formatPrice(product.price)}</td>
+      <td>${renderStatus(product.available !== false)}</td>
+    </tr>
+  `;
+}
+
+function renderDashboard() {
+  const available = products.filter((product) => product.available !== false).length;
+  const unavailable = products.length - available;
+
+  const totalProductsEl = $("#totalProducts");
+  const availableProductsEl = $("#availableProducts");
+  const unavailableProductsEl = $("#unavailableProducts");
+  const totalCategoriesEl = $("#totalCategories");
+
+  if (totalProductsEl) totalProductsEl.textContent = new Intl.NumberFormat("fa-IR").format(products.length);
+  if (availableProductsEl) availableProductsEl.textContent = new Intl.NumberFormat("fa-IR").format(available);
+  if (unavailableProductsEl) unavailableProductsEl.textContent = new Intl.NumberFormat("fa-IR").format(unavailable);
+  if (totalCategoriesEl) totalCategoriesEl.textContent = new Intl.NumberFormat("fa-IR").format(categories.length);
+
+  const recentProducts = [...products]
+    .sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "fa"))
+    .slice(0, 5);
+
+  const recentBody = $("#recentProductsBody");
+  if (recentBody) {
+    recentBody.innerHTML = recentProducts.map(renderProductRow).join("");
+  }
+}
+
+function renderProducts(searchTerm = "") {
+  const normalizedSearch = String(searchTerm).trim().toLocaleLowerCase("fa");
+
+  const filteredProducts = [...products]
+    .filter((product) => String(product.name || "").toLocaleLowerCase("fa").includes(normalizedSearch))
+    .sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "fa"));
+
+  const productsBody = $("#productsTableBody");
+  if (!productsBody) return;
+
+  productsBody.innerHTML = filteredProducts.length
+    ? filteredProducts.map(renderProductRow).join("")
+    : '<tr><td colspan="4">محصولی پیدا نشد.</td></tr>';
+}
+
+function renderCategories() {
+  const container = $("#adminCategories");
+  if (!container) return;
+
+  container.innerHTML = categories
+    .map((category, index) => {
+      const code = String(category.code || index + 1).padStart(2, "0");
+      const count = products.filter((product) => {
+        if (product.category_id && category.id) return String(product.category_id) === String(category.id);
+        return product.category === category.name;
+      }).length;
+
+      return `
+        <article class="category-admin-card">
+          <span>SECTION ${escapeHtml(code)}</span>
+          <h3>${escapeHtml(category.name || "")}</h3>
+          <p>${escapeHtml(category.description || "")}</p>
+          <p>تعداد محصولات: ${new Intl.NumberFormat("fa-IR").format(count)}</p>
+        </article>
+      `;
+    })
+    .join("");
+}
+
+const pageTitles = {
+  dashboard: "داشبورد",
+  products: "مدیریت محصولات",
+  categories: "دسته‌بندی‌ها",
+  settings: "تنظیمات کافه"
+};
+
+function navigateToPage(pageName) {
+  const targetPage = $(`#${pageName}Page`);
+  if (!targetPage) return;
+
+  document.querySelectorAll(".admin-page").forEach((page) => {
+    page.classList.toggle("active", page === targetPage);
+  });
+
+  document.querySelectorAll(".sidebar-link[data-page]").forEach((button) => {
+    button.classList.toggle("active", button.dataset.page === pageName);
+  });
+
+  const pageTitle = $("#pageTitle");
+  if (pageTitle) pageTitle.textContent = pageTitles[pageName] || "";
+  const sidebar = $("#adminSidebar");
+  if (sidebar) sidebar.classList.remove("open");
+}
+
+function setupNavigation() {
+  document.querySelectorAll(".sidebar-link[data-page]").forEach((button) => {
+    button.addEventListener("click", () => {
+      navigateToPage(button.dataset.page);
+    });
+  });
+
+  document.querySelectorAll("[data-go-page]").forEach((button) => {
+    button.addEventListener("click", () => {
+      navigateToPage(button.dataset.goPage);
+    });
+  });
+}
+
+function getAdminTheme() {
+  const savedTheme = localStorage.getItem("fitvita-admin-theme");
 
   if (savedTheme === "light" || savedTheme === "dark") {
     return savedTheme;
@@ -67,140 +220,107 @@ function getPreferredTheme() {
     : "light";
 }
 
-function applyTheme(theme) {
+function applyAdminTheme(theme) {
   document.documentElement.dataset.theme = theme;
+  const toggle = $("#adminThemeToggle");
+  if (toggle) toggle.textContent = theme === "dark" ? "☾" : "☼";
+}
 
-  if (themeIcon) {
-    themeIcon.textContent = theme === "dark" ? "☾" : "☼";
-  }
+function setupAdminTheme() {
+  let currentTheme = getAdminTheme();
+  applyAdminTheme(currentTheme);
 
-  if (themeToggle) {
-    themeToggle.setAttribute(
+  const toggle = $("#adminThemeToggle");
+  if (!toggle) return;
+
+  toggle.addEventListener("click", () => {
+    currentTheme = currentTheme === "dark" ? "light" : "dark";
+    localStorage.setItem("fitvita-admin-theme", currentTheme);
+    applyAdminTheme(currentTheme);
+  });
+}
+
+function setupPasswordToggle() {
+  const toggle = $("#togglePassword");
+  if (!toggle || !passwordInput) return;
+
+  toggle.addEventListener("click", () => {
+    const isPassword = passwordInput.type === "password";
+    passwordInput.type = isPassword ? "text" : "password";
+    toggle.textContent = isPassword ? "مخفی" : "نمایش";
+    toggle.setAttribute(
       "aria-label",
-      theme === "dark" ? "تغییر به پوسته روشن" : "تغییر به پوسته تیره"
+      isPassword ? "مخفی کردن رمز عبور" : "نمایش رمز عبور"
     );
-  }
+  });
 }
 
-function setupTheme() {
-  let currentTheme = getPreferredTheme();
-  applyTheme(currentTheme);
+function setupMobileMenu() {
+  const menuButton = $("#mobileMenuButton");
+  const sidebar = $("#adminSidebar");
+  if (!menuButton || !sidebar) return;
 
-  if (themeToggle) {
-    themeToggle.addEventListener("click", () => {
-      currentTheme = currentTheme === "dark" ? "light" : "dark";
-      localStorage.setItem("fitvita-theme", currentTheme);
-      applyTheme(currentTheme);
-    });
-  }
-
-  const media = window.matchMedia("(prefers-color-scheme: dark)");
-  const handleSystemChange = (event) => {
-    const savedTheme = localStorage.getItem("fitvita-theme");
-    if (savedTheme === "light" || savedTheme === "dark") return;
-    currentTheme = event.matches ? "dark" : "light";
-    applyTheme(currentTheme);
-  };
-
-  if (typeof media.addEventListener === "function") {
-    media.addEventListener("change", handleSystemChange);
-  } else if (typeof media.addListener === "function") {
-    media.addListener(handleSystemChange);
-  }
-}
-
-function renderDate() {
-  if (!currentDate) return;
-
-  currentDate.textContent = new Intl.DateTimeFormat("fa-IR", {
-    weekday: "long",
-    year: "numeric",
-    month: "long",
-    day: "numeric"
-  }).format(new Date());
-}
-
-function isAuthenticated() {
-  return sessionStorage.getItem("fitvita-admin-auth") === "true";
-}
-
-function showDashboard() {
-  loginScreen.hidden = true;
-  adminApp.hidden = false;
-}
-
-function showLogin() {
-  adminApp.hidden = true;
-  loginScreen.hidden = false;
-}
-
-function activatePanel(panelName) {
-  navButtons.forEach((button) => {
-    const isActive = button.dataset.panel === panelName;
-    button.classList.toggle("active", isActive);
-    button.setAttribute("aria-selected", String(isActive));
+  menuButton.addEventListener("click", () => {
+    sidebar.classList.toggle("open");
   });
 
-  panels.forEach((panel) => {
-    panel.classList.toggle("active", panel.dataset.panel === panelName);
+  document.addEventListener("click", (event) => {
+    if (
+      window.innerWidth <= 700 &&
+      sidebar.classList.contains("open") &&
+      !sidebar.contains(event.target) &&
+      !menuButton.contains(event.target)
+    ) {
+      sidebar.classList.remove("open");
+    }
   });
+}
 
-  if (panelSubtitle) {
-    panelSubtitle.textContent =
-      panelName === "categories" ? "مدیریت دسته‌بندی‌ها" : "مدیریت محصولات";
+function setupProductSearch() {
+  const searchInput = $("#productSearch");
+  if (!searchInput) return;
+
+  searchInput.addEventListener("input", (event) => {
+    renderProducts(event.target.value);
+  });
+}
+
+function setupSettings() {
+  const nameInput = $("#cafeName");
+  const taglineInput = $("#cafeTagline");
+  const phoneInput = $("#cafePhone");
+  const instagramInput = $("#cafeInstagram");
+  const saveButton = $("#saveSettingsButton");
+  const feedback = $("#settingsFeedback");
+
+  let savedSettings = {};
+  try {
+    savedSettings = JSON.parse(localStorage.getItem("fitvita-demo-settings") || "{}");
+  } catch (error) {
+    savedSettings = {};
   }
-}
 
-function renderCategories() {
-  if (!categoriesTable) return;
+  if (nameInput) nameInput.value = savedSettings.name || "FITVITA";
+  if (taglineInput) taglineInput.value = savedSettings.tagline || "Healthy Food · Better You";
+  if (phoneInput) phoneInput.value = savedSettings.phone || "";
+  if (instagramInput) instagramInput.value = savedSettings.instagram || "";
 
-  categoriesTable.innerHTML = categories
-    .map((category, index) => {
-      const code = String(category.code || index + 1).padStart(2, "0");
-      return `
-      <tr>
-        <td class="table-code">${escapeHtml(code)}</td>
-        <td><strong>${escapeHtml(category.name || "")}</strong></td>
-        <td>${escapeHtml(category.description || "")}</td>
-        <td>
-          <div class="row-actions">
-            <button class="row-action" type="button" disabled>ویرایش</button>
-            <button class="row-action" type="button" disabled>حذف</button>
-          </div>
-        </td>
-      </tr>
-    `;
-    })
-    .join("");
-}
+  if (!saveButton) return;
 
-function renderProducts() {
-  if (!productsTable) return;
+  saveButton.addEventListener("click", () => {
+    const settings = {
+      name: nameInput ? nameInput.value.trim() : "",
+      tagline: taglineInput ? taglineInput.value.trim() : "",
+      phone: phoneInput ? phoneInput.value.trim() : "",
+      instagram: instagramInput ? instagramInput.value.trim() : ""
+    };
 
-  productsTable.innerHTML = products
-    .map((product) => {
-      const isAvailable = product.available !== false && product.is_available !== false;
-      const categoryName = product.category || product.category_name || "";
-      return `
-      <tr>
-        <td><strong>${escapeHtml(product.name || "")}</strong></td>
-        <td>${escapeHtml(categoryName)}</td>
-        <td>${formatPrice(product.price)} ریال</td>
-        <td>
-          <span class="status-badge ${isAvailable ? "available" : "unavailable"}">
-            ${isAvailable ? "موجود" : "ناموجود"}
-          </span>
-        </td>
-        <td>
-          <div class="row-actions">
-            <button class="row-action" type="button" disabled>ویرایش</button>
-            <button class="row-action" type="button" disabled>حذف</button>
-          </div>
-        </td>
-      </tr>
-    `;
-    })
-    .join("");
+    localStorage.setItem("fitvita-demo-settings", JSON.stringify(settings));
+
+    if (feedback) {
+      feedback.textContent = "تنظیمات نمونه در همین مرورگر ذخیره شد.";
+    }
+  });
 }
 
 function normalizeAdminData(apiCategories, apiProducts) {
@@ -260,76 +380,44 @@ async function loadAdminData() {
   products = [...demoProducts];
 }
 
-function setupLogin() {
-  if (togglePassword && passwordInput) {
-    togglePassword.addEventListener("click", () => {
-      const isHidden = passwordInput.type === "password";
-      passwordInput.type = isHidden ? "text" : "password";
-      togglePassword.textContent = isHidden ? "پنهان کردن" : "نمایش";
-      togglePassword.setAttribute("aria-pressed", String(isHidden));
-    });
-  }
-
-  if (loginForm) {
-    loginForm.addEventListener("submit", (event) => {
-      event.preventDefault();
-
-      const username = usernameInput.value.trim();
-      const password = passwordInput.value;
-
-      const isValid =
-        username === ADMIN_CREDENTIALS.username &&
-        password === ADMIN_CREDENTIALS.password;
-
-      if (!isValid) {
-        loginError.hidden = false;
-        passwordInput.value = "";
-        passwordInput.focus();
-        return;
-      }
-
-      loginError.hidden = true;
-      sessionStorage.setItem("fitvita-admin-auth", "true");
-      openDashboard();
-    });
-  }
-
-  if (logoutButton) {
-    logoutButton.addEventListener("click", () => {
-      sessionStorage.removeItem("fitvita-admin-auth");
-      showLogin();
-      loginForm.reset();
-      loginError.hidden = true;
-      passwordInput.type = "password";
-      togglePassword.textContent = "نمایش";
-      togglePassword.setAttribute("aria-pressed", "false");
-    });
-  }
-}
-
-function setupNavigation() {
-  navButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      activatePanel(button.dataset.panel);
-    });
-  });
-}
-
 async function openDashboard() {
+  // Show dashboard shell immediately; data loading must not blank the screen.
   showDashboard();
-  await loadAdminData();
-  renderCategories();
+
+  try {
+    await loadAdminData();
+  } catch (error) {
+    console.error("FITVITA admin: failed to load data, using demo data.", error);
+    categories = [...demoCategories];
+    products = [...demoProducts];
+  }
+
+  renderDashboard();
   renderProducts();
-  activatePanel("products");
+  renderCategories();
 }
 
 function initializeAdmin() {
-  setupTheme();
-  renderDate();
-  setupLogin();
-  setupNavigation();
+  if (loginForm) {
+    loginForm.addEventListener("submit", handleLogin);
+  }
 
-  if (isAuthenticated()) {
+  const logoutButton = $("#logoutButton");
+  if (logoutButton) {
+    logoutButton.addEventListener("click", handleLogout);
+  }
+
+  setupPasswordToggle();
+  setupNavigation();
+  setupMobileMenu();
+  setupProductSearch();
+  setupSettings();
+  setupAdminTheme();
+
+  const yearEl = $("#adminYear");
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+  if (sessionStorage.getItem("fitvita-admin-session") === "active") {
     openDashboard();
   } else {
     showLogin();
